@@ -1,12 +1,12 @@
-# TODO (audio-mpt)
+# TODO (audio-mbt)
 
-## P0: Playback baseline
+## P0: Playback baseline ✅
 
-- [ ] PCM frame contract (`f32`, interleaved)
-- [ ] Mixer (multiple voices, gain, pan)
-- [ ] WAV decoder (PCM)
-- [ ] Output backend hooks (WebAudio/CoreAudio)
-- [ ] Deterministic tick integration with game runtime
+- [x] PCM frame contract (`f32`, interleaved)
+- [x] Mixer (multiple voices, gain, pan)
+- [x] WAV decoder (PCM)
+- [x] Output backend hooks (WebAudio/CoreAudio)
+- [x] Deterministic tick integration with game runtime
 
 ## P1: Streaming and timing
 
