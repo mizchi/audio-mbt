@@ -1,6 +1,6 @@
 ///|
 /// A Vorbis codebook for Huffman decoding and VQ lookup.
-pub(all) struct VorbisCodebook {
+struct VorbisCodebook {
   entries : Int
   dimensions : Int
   // Flat decode tree: positive values are internal nodes (left child index),
@@ -16,7 +16,7 @@ pub(all) struct VorbisCodebook {
 
 ///|
 /// Decode a Huffman symbol from the bitstream using the codebook.
-pub fn codebook_decode(
+fn codebook_decode(
   book : VorbisCodebook,
   br : BitReader,
 ) -> Int raise AudioError {
@@ -42,7 +42,7 @@ pub fn codebook_decode(
 
 ///|
 /// Decode a VQ vector from the codebook.
-pub fn codebook_decode_vector(
+fn codebook_decode_vector(
   book : VorbisCodebook,
   br : BitReader,
   output : Array[Float],
@@ -63,7 +63,7 @@ pub fn codebook_decode_vector(
 
 ///|
 /// Parse a Vorbis codebook from the bitstream.
-pub fn parse_codebook(br : BitReader) -> VorbisCodebook raise AudioError {
+fn parse_codebook(br : BitReader) -> VorbisCodebook raise AudioError {
   // Sync pattern: 0x564342
   let sync = read_bits(br, 24)
   if sync != 0x564342 {

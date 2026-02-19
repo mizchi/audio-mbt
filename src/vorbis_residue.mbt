@@ -1,6 +1,6 @@
 ///|
 /// Decode residue for the given channels.
-pub fn decode_residue(
+fn decode_residue(
   br : BitReader,
   residue : VorbisResidueConfig,
   codebooks : Array[VorbisCodebook],

@@ -1,7 +1,7 @@
 ///|
 /// Compute Vorbis window function value.
 /// w(i) = sin(π/2 · sin²(π(i+0.5)/n))
-pub fn vorbis_window(i : Int, n : Int) -> Float {
+fn vorbis_window(i : Int, n : Int) -> Float {
   let pi = Float::from_double(@math.PI)
   let half_pi = pi / (2.0 : Float)
   let inner = pi * (Float::from_int(i) + 0.5) / Float::from_int(n)
@@ -12,7 +12,7 @@ pub fn vorbis_window(i : Int, n : Int) -> Float {
 
 ///|
 /// Apply the Vorbis window function to a buffer in place.
-pub fn apply_vorbis_window(data : Array[Float], n : Int) -> Unit {
+fn apply_vorbis_window(data : Array[Float], n : Int) -> Unit {
   for i in 0..<n {
     if i < data.length() {
       data[i] = data[i] * vorbis_window(i, n)
@@ -22,7 +22,7 @@ pub fn apply_vorbis_window(data : Array[Float], n : Int) -> Unit {
 
 ///|
 /// Decode a single Vorbis audio packet into per-channel sample arrays.
-pub fn decode_audio_packet(
+fn decode_audio_packet(
   info : VorbisInfo,
   packet : Bytes,
 ) -> (Array[Float], Array[Float]) raise AudioError {
@@ -169,4 +169,40 @@ pub fn decode_audio_packet(
     }
   }
   (left, right)
+}
+
+///|
+test "vorbis_window symmetry" {
+  // Window should be symmetric: w(i) = w(n-1-i)
+  let n = 64
+  for i in 0..<(n / 2) {
+    let w1 = vorbis_window(i, n)
+    let w2 = vorbis_window(n - 1 - i, n)
+    let diff = w1 - w2
+    let abs_diff = if diff >= 0.0 { diff } else { -diff }
+    assert_true(abs_diff < 0.001)
+  }
+}
+
+///|
+test "vorbis_window boundary values" {
+  let n = 32
+  // Window at edges should be near 0
+  let w0 = vorbis_window(0, n)
+  assert_true(w0 > 0.0 && w0 < 0.2)
+  // Window at center should be near 1
+  let w_mid = vorbis_window(n / 2, n)
+  assert_true(w_mid > 0.8)
+}
+
+///|
+test "apply_vorbis_window" {
+  let data : Array[Float] = Array::make(8, (1.0 : Float))
+  apply_vorbis_window(data, 8)
+  // After windowing, edges should be attenuated
+  assert_true(data[0] < 0.5)
+  assert_true(data[7] < 0.5)
+  // Middle should be closer to 1
+  assert_true(data[3] > 0.5)
+  assert_true(data[4] > 0.5)
 }

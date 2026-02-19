@@ -189,7 +189,7 @@ pub(all) struct AssetCache {
 
 ///|
 /// LSB-first bit reader for Vorbis bitstream parsing.
-pub(all) struct BitReader {
+struct BitReader {
   data : Bytes
   length_bits : Int
   mut bit_pos : Int
@@ -197,7 +197,7 @@ pub(all) struct BitReader {
 
 ///|
 /// OGG page header.
-pub(all) struct OggPage {
+struct OggPage {
   header_type : Int
   granule_position : Int64
   serial_number : Int
@@ -207,7 +207,7 @@ pub(all) struct OggPage {
 
 ///|
 /// OGG container demuxer.
-pub(all) struct OggDemuxer {
+struct OggDemuxer {
   data : Bytes
   mut offset : Int
   mut current_packet : Array[Bytes]

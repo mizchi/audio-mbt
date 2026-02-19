@@ -1,7 +1,7 @@
 ///|
 /// Decode floor type 1 for a single channel.
 /// Returns the floor curve as an array of float values, or None if "unused".
-pub fn decode_floor1(
+fn decode_floor1(
   br : BitReader,
   floor : VorbisFloorConfig,
   codebooks : Array[VorbisCodebook],

@@ -1,6 +1,6 @@
 ///|
 /// Vorbis stream configuration parsed from headers.
-pub(all) struct VorbisInfo {
+struct VorbisInfo {
   channels : Int
   sample_rate : Int
   blocksize_0 : Int
@@ -14,7 +14,7 @@ pub(all) struct VorbisInfo {
 
 ///|
 /// Vorbis floor type 1 configuration.
-pub(all) struct VorbisFloorConfig {
+struct VorbisFloorConfig {
   partitions : Int
   partition_class : Array[Int]
   class_dimensions : Array[Int]
@@ -28,7 +28,7 @@ pub(all) struct VorbisFloorConfig {
 
 ///|
 /// Vorbis residue configuration.
-pub(all) struct VorbisResidueConfig {
+struct VorbisResidueConfig {
   residue_type : Int
   begin : Int
   end_ : Int
@@ -41,7 +41,7 @@ pub(all) struct VorbisResidueConfig {
 
 ///|
 /// Vorbis channel mapping.
-pub(all) struct VorbisMapping {
+struct VorbisMapping {
   submaps : Int
   coupling_steps : Int
   coupling_magnitude : Array[Int]
@@ -53,7 +53,7 @@ pub(all) struct VorbisMapping {
 
 ///|
 /// Vorbis mode configuration.
-pub(all) struct VorbisMode {
+struct VorbisMode {
   block_flag : Bool
   mapping : Int
 } derive(Show)
@@ -334,9 +334,7 @@ fn parse_mapping(
 
 ///|
 /// Parse all three Vorbis headers from an OGG demuxer and return VorbisInfo.
-pub fn parse_vorbis_headers(
-  demuxer : OggDemuxer,
-) -> VorbisInfo raise AudioError {
+fn parse_vorbis_headers(demuxer : OggDemuxer) -> VorbisInfo raise AudioError {
   // Packet 1: Identification header
   let id_packet = match next_packet(demuxer) {
     Some(p) => p

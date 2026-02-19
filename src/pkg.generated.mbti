@@ -4,17 +4,9 @@ package "mizchi/audio"
 // Values
 pub fn add_voice(Mixer, Voice) -> VoiceId
 
-pub fn apply_vorbis_window(Array[Float], Int) -> Unit
-
 pub fn audio_tick(AudioRuntime) -> Unit
 
 pub fn biquad_process(BiquadState, Float) -> Float
-
-pub fn bit_reverse(Int, Int) -> Int
-
-pub fn bits_remaining(BitReader) -> Int
-
-pub fn byte_align(BitReader) -> Unit
 
 pub fn cache_clear(AssetCache) -> Unit
 
@@ -24,19 +16,9 @@ pub fn cache_get(AssetCache, String) -> AudioBuffer?
 
 pub fn cache_put(AssetCache, String, AudioBuffer, policy? : CachePolicy) -> Unit
 
-pub fn codebook_decode(VorbisCodebook, BitReader) -> Int raise AudioError
-
-pub fn codebook_decode_vector(VorbisCodebook, BitReader, Array[Float], Int) -> Unit raise AudioError
-
 pub fn collect_stopped(Mixer) -> Unit
 
-pub fn decode_audio_packet(VorbisInfo, Bytes) -> (Array[Float], Array[Float]) raise AudioError
-
-pub fn decode_floor1(BitReader, VorbisFloorConfig, Array[VorbisCodebook], Int) -> Array[Float]? raise AudioError
-
 pub fn decode_ogg(Bytes) -> AudioBuffer raise AudioError
-
-pub fn decode_residue(BitReader, VorbisResidueConfig, Array[VorbisCodebook], Int, Int, Array[Bool]) -> Array[Array[Float]] raise AudioError
 
 pub fn decode_wav(Bytes) -> AudioBuffer raise AudioError
 
@@ -62,8 +44,6 @@ pub fn envelope_tick(Envelope) -> Float
 
 pub fn find_voice(Mixer, VoiceId) -> Voice?
 
-pub fn float32_unpack(Int) -> Float
-
 pub fn flush_commands(CommandQueue, Mixer) -> Unit
 
 pub fn frame_count(AudioBuffer) -> Int
@@ -74,10 +54,6 @@ pub fn get_sample(AudioBuffer, Int, Int) -> Float
 
 pub fn highpass_coefficients(Float, Int, q? : Float) -> BiquadState
 
-pub fn ilog(Int) -> Int
-
-pub fn imdct(Array[Float], Int) -> Array[Float]
-
 pub fn lowpass_coefficients(Float, Int, q? : Float) -> BiquadState
 
 pub fn new_asset_cache(Int, Int) -> AssetCache
@@ -85,8 +61,6 @@ pub fn new_asset_cache(Int, Int) -> AssetCache
 pub fn new_audio_buffer(Int, Int, Int) -> AudioBuffer
 
 pub fn new_audio_runtime(Int, Int) -> AudioRuntime
-
-pub fn new_bit_reader(Bytes) -> BitReader
 
 pub fn new_command_queue() -> CommandQueue
 
@@ -98,8 +72,6 @@ pub fn new_latency_monitor() -> LatencyMonitor
 
 pub fn new_mixer(Int, resample_quality? : ResampleQuality) -> Mixer
 
-pub fn new_ogg_demuxer(Bytes) -> OggDemuxer
-
 pub fn new_ring_buffer(Int, Int) -> RingBuffer
 
 pub fn new_streaming_source(PullCallback, Int, Int, buffer_frames? : Int) -> StreamingSource
@@ -110,15 +82,7 @@ pub fn new_voice_from_buffer(Mixer, AudioBuffer, gain? : Float, pan? : Float, lo
 
 pub fn new_voice_with_loop(Mixer, AudioSource, Int, Int, gain? : Float, pan? : Float, looping? : Bool) -> Voice
 
-pub fn next_packet(OggDemuxer) -> Bytes? raise AudioError
-
-pub fn package_name() -> String
-
 pub fn pan_gains(Float) -> (Float, Float)
-
-pub fn parse_codebook(BitReader) -> VorbisCodebook raise AudioError
-
-pub fn parse_vorbis_headers(OggDemuxer) -> VorbisInfo raise AudioError
 
 pub fn pause_voice(Mixer, VoiceId) -> Bool
 
@@ -126,25 +90,7 @@ pub fn play_sound(AudioRuntime, AudioBuffer, gain? : Float, pan? : Float, loopin
 
 pub fn queue_length(CommandQueue) -> Int
 
-pub fn read_bit(BitReader) -> Bool raise AudioError
-
-pub fn read_bits(BitReader, Int) -> Int raise AudioError
-
-pub fn read_i16le(Bytes, Int) -> Int
-
 pub fn read_source_sample(AudioSource, Int, Int) -> Float
-
-pub fn read_u16le(Bytes, Int) -> Int
-
-pub fn read_u32le(Bytes, Int) -> Int
-
-pub fn read_u64le(Bytes, Int) -> Int64
-
-pub fn read_u8(Bytes, Int) -> Int
-
-pub fn resample_frame(ResampleQuality, AudioSource, Float, Int, Int) -> Float
-
-pub fn resample_ratio(Int, Int) -> Float
 
 pub fn reset_audio_backend_hooks() -> Unit
 
@@ -191,8 +137,6 @@ pub fn update_latency(LatencyMonitor, Int, Int) -> Unit
 pub fn voice_position(Mixer, VoiceId) -> Float?
 
 pub fn voice_state(Mixer, VoiceId) -> VoiceState?
-
-pub fn vorbis_window(Int, Int) -> Float
 
 // Errors
 pub suberror AudioError {
@@ -267,11 +211,7 @@ pub(all) struct BiquadState {
 }
 pub impl Show for BiquadState
 
-pub(all) struct BitReader {
-  data : Bytes
-  length_bits : Int
-  mut bit_pos : Int
-}
+type BitReader
 pub impl Show for BitReader
 
 pub(all) struct CacheEntry {
@@ -357,20 +297,10 @@ pub(all) struct Mixer {
   mut next_voice_id : Int
 }
 
-pub(all) struct OggDemuxer {
-  data : Bytes
-  mut offset : Int
-  mut current_packet : Array[Bytes]
-}
+type OggDemuxer
 pub impl Show for OggDemuxer
 
-pub(all) struct OggPage {
-  header_type : Int
-  granule_position : Int64
-  serial_number : Int
-  page_sequence : Int
-  segments : Array[Bytes]
-}
+type OggPage
 pub impl Show for OggPage
 
 pub(all) struct PullCallback((FixedArray[Float], Int) -> Int)
@@ -438,71 +368,22 @@ pub(all) enum VoiceState {
 pub impl Eq for VoiceState
 pub impl Show for VoiceState
 
-pub(all) struct VorbisCodebook {
-  entries : Int
-  dimensions : Int
-  decode_tree : Array[Int]
-  multiplicands : Array[Float]
-  min_value : Float
-  delta_value : Float
-  sequence_p : Bool
-  lookup_type : Int
-}
+type VorbisCodebook
 pub impl Show for VorbisCodebook
 
-pub(all) struct VorbisFloorConfig {
-  partitions : Int
-  partition_class : Array[Int]
-  class_dimensions : Array[Int]
-  class_subclasses : Array[Int]
-  class_masterbooks : Array[Int]
-  subclass_books : Array[Array[Int]]
-  multiplier : Int
-  x_list : Array[Int]
-  sorted_index : Array[Int]
-}
+type VorbisFloorConfig
 pub impl Show for VorbisFloorConfig
 
-pub(all) struct VorbisInfo {
-  channels : Int
-  sample_rate : Int
-  blocksize_0 : Int
-  blocksize_1 : Int
-  codebooks : Array[VorbisCodebook]
-  floors : Array[VorbisFloorConfig]
-  residues : Array[VorbisResidueConfig]
-  mappings : Array[VorbisMapping]
-  modes : Array[VorbisMode]
-}
+type VorbisInfo
 pub impl Show for VorbisInfo
 
-pub(all) struct VorbisMapping {
-  submaps : Int
-  coupling_steps : Int
-  coupling_magnitude : Array[Int]
-  coupling_angle : Array[Int]
-  mux : Array[Int]
-  submap_floor : Array[Int]
-  submap_residue : Array[Int]
-}
+type VorbisMapping
 pub impl Show for VorbisMapping
 
-pub(all) struct VorbisMode {
-  block_flag : Bool
-  mapping : Int
-}
+type VorbisMode
 pub impl Show for VorbisMode
 
-pub(all) struct VorbisResidueConfig {
-  residue_type : Int
-  begin : Int
-  end_ : Int
-  partition_size : Int
-  classifications : Int
-  classbook : Int
-  cascade : Array[Int]
-  books : Array[Array[Int]]
-}
+type VorbisResidueConfig
 pub impl Show for VorbisResidueConfig
 
 // Type aliases

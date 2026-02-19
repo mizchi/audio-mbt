@@ -16,14 +16,14 @@
 - [x] Voice lifecycle (start/stop/pause/seek)
 - [x] Concurrency-safe command queue
 
-## P2: Formats and effects
+## P2: Formats and effects ✅
 
-- [ ] OGG/Vorbis decoder integration
-- [ ] Loop points and envelope helpers
-- [ ] Basic effects chain (lowpass/highpass/delay)
-- [ ] Asset cache policy for long tracks vs SFX
+- [x] OGG/Vorbis decoder integration
+- [x] Loop points and envelope helpers
+- [x] Basic effects chain (lowpass/highpass/delay)
+- [x] Asset cache policy for long tracks vs SFX
 
-## Packaging
+## Packaging ✅
 
-- [ ] Split reusable DSP core from backend adapters
-- [ ] Stabilize public API and add compatibility tests
+- [x] Split reusable DSP core from backend adapters
+- [x] Stabilize public API and add compatibility tests
