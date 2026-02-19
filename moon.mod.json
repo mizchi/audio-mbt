@@ -6,7 +6,7 @@
   "repository": "https://github.com/mizchi/audio-mpt",
   "license": "Apache-2.0",
   "keywords": ["moonbit", "audio", "mixer", "wav", "ogg"],
-  "description": "WIP audio runtime primitives for MoonBit game workloads.",
+  "description": "audio encoder for wav/ogg",
   "source": "src",
   "preferred-target": "js"
 }
