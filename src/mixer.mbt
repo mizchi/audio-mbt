@@ -1,26 +1,60 @@
 ///|
 /// Create a new stereo mixer at the given sample rate.
-pub fn new_mixer(sample_rate : Int) -> Mixer {
-  Mixer::{ voices: [], master_gain: 1.0, channels: 2, sample_rate }
+pub fn new_mixer(
+  sample_rate : Int,
+  resample_quality? : ResampleQuality = Linear,
+) -> Mixer {
+  Mixer::{
+    voices: [],
+    master_gain: 1.0,
+    channels: 2,
+    sample_rate,
+    resample_quality,
+    next_voice_id: 0,
+  }
 }
 
 ///|
-/// Create a new voice from an audio buffer.
+/// Create a new voice from an audio source.
 pub fn new_voice(
-  source : AudioBuffer,
+  mixer : Mixer,
+  source : AudioSource,
   gain? : Float = 1.0,
   pan? : Float = 0.0,
   looping? : Bool = false,
 ) -> Voice {
-  Voice::{ source, position: 0, gain, pan, state: VoiceState::Playing, looping }
+  let id = VoiceId(mixer.next_voice_id)
+  mixer.next_voice_id = mixer.next_voice_id + 1
+  let sample_rate = source_sample_rate(source)
+  Voice::{
+    id,
+    source,
+    position: 0.0,
+    gain,
+    pan,
+    state: VoiceState::Playing,
+    looping,
+    sample_rate,
+  }
 }
 
 ///|
-/// Add a voice to the mixer. Returns the voice index.
-pub fn add_voice(mixer : Mixer, voice : Voice) -> Int {
-  let idx = mixer.voices.length()
+/// Create a new voice from an AudioBuffer (convenience wrapper).
+pub fn new_voice_from_buffer(
+  mixer : Mixer,
+  buffer : AudioBuffer,
+  gain? : Float = 1.0,
+  pan? : Float = 0.0,
+  looping? : Bool = false,
+) -> Voice {
+  new_voice(mixer, AudioSource::Buffer(buffer), gain~, pan~, looping~)
+}
+
+///|
+/// Add a voice to the mixer. Returns the voice ID.
+pub fn add_voice(mixer : Mixer, voice : Voice) -> VoiceId {
   mixer.voices.push(voice)
-  idx
+  voice.id
 }
 
 ///|
@@ -46,30 +80,56 @@ pub fn tick(mixer : Mixer, frames : Int, output : FixedArray[Float]) -> Unit {
       continue
     }
     let src = voice.source
-    let src_channels = src.channels
-    let src_frames = frame_count(src)
+    let src_channels = source_channels(src)
+    let src_frames = source_frame_count(src)
     let (pan_l, pan_r) = pan_gains(voice.pan)
     let voice_gain = voice.gain
+    let ratio = resample_ratio(voice.sample_rate, mixer.sample_rate)
     for f in 0..<frames {
-      if voice.position >= src_frames {
+      let int_pos = voice.position.to_int()
+      if int_pos >= src_frames {
         if voice.looping {
-          voice.position = 0
+          voice.position = 0.0
         } else {
           voice.state = VoiceState::Stopped
           break
         }
       }
-      let sample_l = get_sample(src, voice.position, 0) * voice_gain * pan_l
+      let sample_l = resample_frame(
+          mixer.resample_quality,
+          src,
+          voice.position,
+          0,
+          src_frames,
+        ) *
+        voice_gain *
+        pan_l
       let sample_r = if src_channels >= 2 {
-        get_sample(src, voice.position, 1) * voice_gain * pan_r
+        resample_frame(
+          mixer.resample_quality,
+          src,
+          voice.position,
+          1,
+          src_frames,
+        ) *
+        voice_gain *
+        pan_r
       } else {
         // mono: use same sample for right channel
-        get_sample(src, voice.position, 0) * voice_gain * pan_r
+        resample_frame(
+          mixer.resample_quality,
+          src,
+          voice.position,
+          0,
+          src_frames,
+        ) *
+        voice_gain *
+        pan_r
       }
       let out_idx = f * 2
       output[out_idx] = output[out_idx] + sample_l
       output[out_idx + 1] = output[out_idx + 1] + sample_r
-      voice.position = voice.position + 1
+      voice.position = voice.position + ratio
     }
   }
   // Apply master gain

@@ -6,6 +6,8 @@ pub(all) struct AudioRuntime {
   frames_per_tick : Int
   mut tick_count : Int
   mut initialized : Bool
+  command_queue : CommandQueue
+  latency_monitor : LatencyMonitor
 }
 
 ///|
@@ -21,33 +23,41 @@ pub fn new_audio_runtime(sample_rate : Int, tps : Int) -> AudioRuntime {
     frames_per_tick,
     tick_count: 0,
     initialized: false,
+    command_queue: new_command_queue(),
+    latency_monitor: new_latency_monitor(),
   }
 }
 
 ///|
-/// Run one game tick: mix audio and write to backend.
+/// Run one game tick: flush commands, mix audio, write to backend, track latency.
 pub fn audio_tick(rt : AudioRuntime) -> Unit {
   if not(rt.initialized) {
     let hooks = get_audio_backend_hooks()
     (hooks.initialize)(rt.mixer.sample_rate, rt.mixer.channels)
     rt.initialized = true
   }
+  // Flush pending commands
+  flush_commands(rt.command_queue, rt.mixer)
+  // Mix audio
   tick(rt.mixer, rt.frames_per_tick, rt.output_buffer)
   let hooks = get_audio_backend_hooks()
   (hooks.write)(rt.output_buffer, rt.frames_per_tick)
+  // Track latency
+  let consumed = (hooks.report_consumed)()
+  update_latency(rt.latency_monitor, rt.frames_per_tick, consumed)
   rt.tick_count = rt.tick_count + 1
   collect_stopped(rt.mixer)
 }
 
 ///|
-/// Play a sound buffer through the runtime. Returns voice index.
+/// Play a sound buffer through the runtime. Returns voice ID.
 pub fn play_sound(
   rt : AudioRuntime,
   buffer : AudioBuffer,
   gain? : Float = 1.0,
   pan? : Float = 0.0,
   looping? : Bool = false,
-) -> Int {
-  let voice = new_voice(buffer, gain~, pan~, looping~)
+) -> VoiceId {
+  let voice = new_voice_from_buffer(rt.mixer, buffer, gain~, pan~, looping~)
   add_voice(rt.mixer, voice)
 }

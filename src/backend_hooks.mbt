@@ -6,6 +6,7 @@ pub(all) struct AudioBackendHooks {
   suspend : () -> Unit
   resume_playback : () -> Unit
   close : () -> Unit
+  report_consumed : () -> Int // returns frames consumed by backend
 }
 
 ///|
@@ -24,6 +25,11 @@ fn noop_unit() -> Unit {
 }
 
 ///|
+fn noop_report_consumed() -> Int {
+  0
+}
+
+///|
 fn default_hooks() -> AudioBackendHooks {
   AudioBackendHooks::{
     initialize: noop_initialize,
@@ -31,6 +37,7 @@ fn default_hooks() -> AudioBackendHooks {
     suspend: noop_unit,
     resume_playback: noop_unit,
     close: noop_unit,
+    report_consumed: noop_report_consumed,
   }
 }
 

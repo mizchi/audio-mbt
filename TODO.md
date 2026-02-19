@@ -8,13 +8,13 @@
 - [x] Output backend hooks (WebAudio/CoreAudio)
 - [x] Deterministic tick integration with game runtime
 
-## P1: Streaming and timing
+## P1: Streaming and timing ✅
 
-- [ ] Streaming buffer model (pull/push)
-- [ ] Resampler (quality presets)
-- [ ] Latency/drift monitoring
-- [ ] Voice lifecycle (start/stop/pause/seek)
-- [ ] Concurrency-safe command queue
+- [x] Streaming buffer model (pull/push)
+- [x] Resampler (quality presets)
+- [x] Latency/drift monitoring
+- [x] Voice lifecycle (start/stop/pause/seek)
+- [x] Concurrency-safe command queue
 
 ## P2: Formats and effects
 

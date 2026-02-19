@@ -9,6 +9,7 @@ test "default hooks are no-op" {
   (hooks.suspend)()
   (hooks.resume_playback)()
   (hooks.close)()
+  inspect((hooks.report_consumed)(), content="0")
 }
 
 ///|
@@ -20,6 +21,7 @@ test "set_audio_backend_hooks injects custom hook" {
     suspend: fn() { call_log.push("suspend") },
     resume_playback: fn() { call_log.push("resume_playback") },
     close: fn() { call_log.push("close") },
+    report_consumed: fn() { 42 },
   }
   @audio.set_audio_backend_hooks(hooks)
   let h = @audio.get_audio_backend_hooks()
@@ -33,6 +35,7 @@ test "set_audio_backend_hooks injects custom hook" {
     call_log,
     content="[\"init(48000,2)\", \"write(4)\", \"suspend\", \"resume_playback\", \"close\"]",
   )
+  inspect((h.report_consumed)(), content="42")
   // Cleanup
   @audio.reset_audio_backend_hooks()
 }
@@ -46,6 +49,7 @@ test "reset_audio_backend_hooks restores defaults" {
     suspend: fn() { () },
     resume_playback: fn() { () },
     close: fn() { () },
+    report_consumed: fn() { 0 },
   }
   @audio.set_audio_backend_hooks(hooks)
   @audio.reset_audio_backend_hooks()

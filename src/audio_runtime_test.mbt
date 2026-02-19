@@ -23,6 +23,7 @@ test "audio_tick calls backend hooks" {
     suspend: fn() { () },
     resume_playback: fn() { () },
     close: fn() { () },
+    report_consumed: fn() { 0 },
   }
   @audio.set_audio_backend_hooks(hooks)
   let rt = @audio.new_audio_runtime(44100, 60)
@@ -50,13 +51,14 @@ test "play_sound and audio_tick integration" {
     suspend: fn() { () },
     resume_playback: fn() { () },
     close: fn() { () },
+    report_consumed: fn() { 0 },
   }
   @audio.set_audio_backend_hooks(hooks)
   let rt = @audio.new_audio_runtime(44100, 60)
   let buf = @audio.new_audio_buffer(1, 44100, 100)
   @audio.set_sample(buf, 0, 0, 0.5)
-  let idx = @audio.play_sound(rt, buf, gain=0.8)
-  inspect(idx, content="0")
+  let id = @audio.play_sound(rt, buf, gain=0.8)
+  inspect(id, content="VoiceId(0)")
   inspect(rt.mixer.voices.length(), content="1")
   @audio.audio_tick(rt)
   inspect(write_count.val, content="1")

@@ -2,7 +2,7 @@
 package "mizchi/audio"
 
 // Values
-pub fn add_voice(Mixer, Voice) -> Int
+pub fn add_voice(Mixer, Voice) -> VoiceId
 
 pub fn audio_tick(AudioRuntime) -> Unit
 
@@ -10,7 +10,17 @@ pub fn collect_stopped(Mixer) -> Unit
 
 pub fn decode_wav(Bytes) -> AudioBuffer raise AudioError
 
+pub fn drift_frames(LatencyMonitor) -> Int
+
+pub fn drift_secs(LatencyMonitor, Int) -> Float
+
 pub fn duration_secs(AudioBuffer) -> Float
+
+pub fn enqueue(CommandQueue, AudioCommand, Mixer) -> VoiceId?
+
+pub fn find_voice(Mixer, VoiceId) -> Voice?
+
+pub fn flush_commands(CommandQueue, Mixer) -> Unit
 
 pub fn frame_count(AudioBuffer) -> Int
 
@@ -22,29 +32,87 @@ pub fn new_audio_buffer(Int, Int, Int) -> AudioBuffer
 
 pub fn new_audio_runtime(Int, Int) -> AudioRuntime
 
-pub fn new_mixer(Int) -> Mixer
+pub fn new_command_queue() -> CommandQueue
 
-pub fn new_voice(AudioBuffer, gain? : Float, pan? : Float, looping? : Bool) -> Voice
+pub fn new_latency_monitor() -> LatencyMonitor
+
+pub fn new_mixer(Int, resample_quality? : ResampleQuality) -> Mixer
+
+pub fn new_ring_buffer(Int, Int) -> RingBuffer
+
+pub fn new_streaming_source(PullCallback, Int, Int, buffer_frames? : Int) -> StreamingSource
+
+pub fn new_voice(Mixer, AudioSource, gain? : Float, pan? : Float, looping? : Bool) -> Voice
+
+pub fn new_voice_from_buffer(Mixer, AudioBuffer, gain? : Float, pan? : Float, looping? : Bool) -> Voice
 
 pub fn package_name() -> String
 
 pub fn pan_gains(Float) -> (Float, Float)
 
-pub fn play_sound(AudioRuntime, AudioBuffer, gain? : Float, pan? : Float, looping? : Bool) -> Int
+pub fn pause_voice(Mixer, VoiceId) -> Bool
+
+pub fn play_sound(AudioRuntime, AudioBuffer, gain? : Float, pan? : Float, looping? : Bool) -> VoiceId
+
+pub fn queue_length(CommandQueue) -> Int
 
 pub fn read_i16le(Bytes, Int) -> Int
+
+pub fn read_source_sample(AudioSource, Int, Int) -> Float
 
 pub fn read_u16le(Bytes, Int) -> Int
 
 pub fn read_u32le(Bytes, Int) -> Int
 
+pub fn resample_frame(ResampleQuality, AudioSource, Float, Int, Int) -> Float
+
+pub fn resample_ratio(Int, Int) -> Float
+
 pub fn reset_audio_backend_hooks() -> Unit
+
+pub fn reset_latency_monitor(LatencyMonitor) -> Unit
+
+pub fn resume_voice(Mixer, VoiceId) -> Bool
+
+pub fn ring_available(RingBuffer) -> Int
+
+pub fn ring_consume(RingBuffer, Int) -> Unit
+
+pub fn ring_free(RingBuffer) -> Int
+
+pub fn ring_peek(RingBuffer, Int, Int) -> Float
+
+pub fn ring_reset(RingBuffer) -> Unit
+
+pub fn ring_write(RingBuffer, FixedArray[Float], Int) -> Int
+
+pub fn seek_voice(Mixer, VoiceId, Int) -> Bool
 
 pub fn set_audio_backend_hooks(AudioBackendHooks) -> Unit
 
 pub fn set_sample(AudioBuffer, Int, Int, Float) -> Unit
 
+pub fn source_channels(AudioSource) -> Int
+
+pub fn source_frame_count(AudioSource) -> Int
+
+pub fn source_sample_rate(AudioSource) -> Int
+
+pub fn stop_voice(Mixer, VoiceId) -> Bool
+
+pub fn streaming_available(StreamingSource) -> Int
+
+pub fn streaming_fill(StreamingSource, Int) -> Unit
+
 pub fn tick(Mixer, Int, FixedArray[Float]) -> Unit
+
+pub fn underrun_count(LatencyMonitor) -> Int
+
+pub fn update_latency(LatencyMonitor, Int, Int) -> Unit
+
+pub fn voice_position(Mixer, VoiceId) -> Float?
+
+pub fn voice_state(Mixer, VoiceId) -> VoiceState?
 
 // Errors
 pub suberror AudioError {
@@ -60,6 +128,7 @@ pub(all) struct AudioBackendHooks {
   suspend : () -> Unit
   resume_playback : () -> Unit
   close : () -> Unit
+  report_consumed : () -> Int
 }
 
 pub(all) struct AudioBuffer {
@@ -70,12 +139,45 @@ pub(all) struct AudioBuffer {
 pub impl Eq for AudioBuffer
 pub impl Show for AudioBuffer
 
+pub(all) enum AudioCommand {
+  PlaySource(AudioSource, Float, Float, Bool)
+  PauseVoice(VoiceId)
+  ResumeVoice(VoiceId)
+  StopVoice(VoiceId)
+  SeekVoice(VoiceId, Int)
+  SetVoiceGain(VoiceId, Float)
+  SetVoicePan(VoiceId, Float)
+  SetMasterGain(Float)
+}
+pub impl Show for AudioCommand
+
 pub(all) struct AudioRuntime {
   mixer : Mixer
   output_buffer : FixedArray[Float]
   frames_per_tick : Int
   mut tick_count : Int
   mut initialized : Bool
+  command_queue : CommandQueue
+  latency_monitor : LatencyMonitor
+}
+
+pub(all) enum AudioSource {
+  Buffer(AudioBuffer)
+  Stream(StreamingSource)
+}
+pub impl Show for AudioSource
+
+pub(all) struct CommandQueue {
+  mut commands : Array[AudioCommand]
+  mut pending_ids : Array[VoiceId]
+}
+
+pub(all) struct LatencyMonitor {
+  mut frames_written : Int
+  mut ticks_elapsed : Int
+  mut drift_frames_val : Int
+  mut underrun_count : Int
+  mut max_drift : Int
 }
 
 pub(all) struct Mixer {
@@ -83,17 +185,62 @@ pub(all) struct Mixer {
   mut master_gain : Float
   channels : Int
   sample_rate : Int
+  resample_quality : ResampleQuality
+  mut next_voice_id : Int
 }
 
+pub(all) struct PullCallback((FixedArray[Float], Int) -> Int)
+#deprecated
+pub fn PullCallback::inner(Self) -> (FixedArray[Float], Int) -> Int
+pub impl Show for PullCallback
+
+pub(all) enum ResampleQuality {
+  Nearest
+  Linear
+  Cubic
+}
+pub impl Eq for ResampleQuality
+pub impl Show for ResampleQuality
+
+pub(all) struct RingBuffer {
+  data : FixedArray[Float]
+  capacity : Int
+  channels : Int
+  mut write_pos : Int
+  mut read_pos : Int
+  mut frames_available : Int
+}
+pub impl Show for RingBuffer
+
+pub(all) struct StreamingSource {
+  ring : RingBuffer
+  pull : PullCallback
+  channels : Int
+  sample_rate : Int
+  mut ended : Bool
+  mut total_pulled : Int
+}
+pub impl Show for StreamingSource
+
 pub(all) struct Voice {
-  source : AudioBuffer
-  mut position : Int
+  id : VoiceId
+  source : AudioSource
+  mut position : Float
   mut gain : Float
   mut pan : Float
   mut state : VoiceState
   looping : Bool
+  sample_rate : Int
 }
 pub impl Show for Voice
+
+pub(all) struct VoiceId(Int)
+#deprecated
+pub fn VoiceId::inner(Self) -> Int
+pub impl Compare for VoiceId
+pub impl Eq for VoiceId
+pub impl Hash for VoiceId
+pub impl Show for VoiceId
 
 pub(all) enum VoiceState {
   Playing
