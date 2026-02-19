@@ -1,0 +1,109 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "mizchi/audio"
+
+// Values
+pub fn add_voice(Mixer, Voice) -> Int
+
+pub fn audio_tick(AudioRuntime) -> Unit
+
+pub fn collect_stopped(Mixer) -> Unit
+
+pub fn decode_wav(Bytes) -> AudioBuffer raise AudioError
+
+pub fn duration_secs(AudioBuffer) -> Float
+
+pub fn frame_count(AudioBuffer) -> Int
+
+pub fn get_audio_backend_hooks() -> AudioBackendHooks
+
+pub fn get_sample(AudioBuffer, Int, Int) -> Float
+
+pub fn new_audio_buffer(Int, Int, Int) -> AudioBuffer
+
+pub fn new_audio_runtime(Int, Int) -> AudioRuntime
+
+pub fn new_mixer(Int) -> Mixer
+
+pub fn new_voice(AudioBuffer, gain? : Float, pan? : Float, looping? : Bool) -> Voice
+
+pub fn package_name() -> String
+
+pub fn pan_gains(Float) -> (Float, Float)
+
+pub fn play_sound(AudioRuntime, AudioBuffer, gain? : Float, pan? : Float, looping? : Bool) -> Int
+
+pub fn read_i16le(Bytes, Int) -> Int
+
+pub fn read_u16le(Bytes, Int) -> Int
+
+pub fn read_u32le(Bytes, Int) -> Int
+
+pub fn reset_audio_backend_hooks() -> Unit
+
+pub fn set_audio_backend_hooks(AudioBackendHooks) -> Unit
+
+pub fn set_sample(AudioBuffer, Int, Int, Float) -> Unit
+
+pub fn tick(Mixer, Int, FixedArray[Float]) -> Unit
+
+// Errors
+pub suberror AudioError {
+  InvalidFormat(String)
+  DecodeFailed(String)
+}
+pub impl Show for AudioError
+
+// Types and methods
+pub(all) struct AudioBackendHooks {
+  initialize : (Int, Int) -> Unit
+  write : (FixedArray[Float], Int) -> Unit
+  suspend : () -> Unit
+  resume_playback : () -> Unit
+  close : () -> Unit
+}
+
+pub(all) struct AudioBuffer {
+  channels : Int
+  sample_rate : Int
+  data : FixedArray[Float]
+}
+pub impl Eq for AudioBuffer
+pub impl Show for AudioBuffer
+
+pub(all) struct AudioRuntime {
+  mixer : Mixer
+  output_buffer : FixedArray[Float]
+  frames_per_tick : Int
+  mut tick_count : Int
+  mut initialized : Bool
+}
+
+pub(all) struct Mixer {
+  mut voices : Array[Voice]
+  mut master_gain : Float
+  channels : Int
+  sample_rate : Int
+}
+
+pub(all) struct Voice {
+  source : AudioBuffer
+  mut position : Int
+  mut gain : Float
+  mut pan : Float
+  mut state : VoiceState
+  looping : Bool
+}
+pub impl Show for Voice
+
+pub(all) enum VoiceState {
+  Playing
+  Paused
+  Stopped
+}
+pub impl Eq for VoiceState
+pub impl Show for VoiceState
+
+// Type aliases
+
+// Traits
+
