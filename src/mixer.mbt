@@ -22,6 +22,7 @@ pub fn new_voice(
   gain? : Float = 1.0,
   pan? : Float = 0.0,
   looping? : Bool = false,
+  envelope? : Envelope? = None,
 ) -> Voice {
   let id = VoiceId(mixer.next_voice_id)
   mixer.next_voice_id = mixer.next_voice_id + 1
@@ -35,6 +36,10 @@ pub fn new_voice(
     state: VoiceState::Playing,
     looping,
     sample_rate,
+    loop_start: 0,
+    loop_end: 0,
+    envelope,
+    effects: [],
   }
 }
 
@@ -46,8 +51,16 @@ pub fn new_voice_from_buffer(
   gain? : Float = 1.0,
   pan? : Float = 0.0,
   looping? : Bool = false,
+  envelope? : Envelope? = None,
 ) -> Voice {
-  new_voice(mixer, AudioSource::Buffer(buffer), gain~, pan~, looping~)
+  new_voice(
+    mixer,
+    AudioSource::Buffer(buffer),
+    gain~,
+    pan~,
+    looping~,
+    envelope~,
+  )
 }
 
 ///|
@@ -87,23 +100,40 @@ pub fn tick(mixer : Mixer, frames : Int, output : FixedArray[Float]) -> Unit {
     let ratio = resample_ratio(voice.sample_rate, mixer.sample_rate)
     for f in 0..<frames {
       let int_pos = voice.position.to_int()
-      if int_pos >= src_frames {
+      let end_frame = if voice.loop_end > 0 {
+        voice.loop_end
+      } else {
+        src_frames
+      }
+      if int_pos >= end_frame {
         if voice.looping {
-          voice.position = 0.0
+          voice.position = Float::from_int(voice.loop_start)
         } else {
           voice.state = VoiceState::Stopped
           break
         }
       }
-      let sample_l = resample_frame(
-          mixer.resample_quality,
-          src,
-          voice.position,
-          0,
-          src_frames,
-        ) *
-        voice_gain *
-        pan_l
+      let env_gain : Float = match voice.envelope {
+        Some(env) => {
+          let g = envelope_tick(env)
+          if env.phase == EnvelopePhase::Done {
+            voice.state = VoiceState::Stopped
+            break
+          }
+          g
+        }
+        None => 1.0
+      }
+      let combined_gain = voice_gain * env_gain
+      let raw_l = resample_frame(
+        mixer.resample_quality,
+        src,
+        voice.position,
+        0,
+        src_frames,
+      )
+      let proc_l = effects_chain_process(voice.effects, raw_l)
+      let sample_l = proc_l * combined_gain * pan_l
       let sample_r = if src_channels >= 2 {
         resample_frame(
           mixer.resample_quality,
@@ -112,19 +142,10 @@ pub fn tick(mixer : Mixer, frames : Int, output : FixedArray[Float]) -> Unit {
           1,
           src_frames,
         ) *
-        voice_gain *
+        combined_gain *
         pan_r
       } else {
-        // mono: use same sample for right channel
-        resample_frame(
-          mixer.resample_quality,
-          src,
-          voice.position,
-          0,
-          src_frames,
-        ) *
-        voice_gain *
-        pan_r
+        proc_l * combined_gain * pan_r
       }
       let out_idx = f * 2
       output[out_idx] = output[out_idx] + sample_l

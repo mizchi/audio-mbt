@@ -70,6 +70,10 @@ pub fn flush_commands(queue : CommandQueue, mixer : Mixer) -> Unit {
           state: VoiceState::Playing,
           looping,
           sample_rate: source_sample_rate(source),
+          loop_start: 0,
+          loop_end: 0,
+          envelope: None,
+          effects: [],
         }
         mixer.voices.push(voice)
       }

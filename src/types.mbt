@@ -75,6 +75,10 @@ pub(all) struct Voice {
   mut state : VoiceState
   looping : Bool
   sample_rate : Int
+  loop_start : Int // frame index to loop back to (default 0)
+  loop_end : Int // frame index where loop restarts (0 = buffer end)
+  envelope : Envelope?
+  effects : Array[EffectNode]
 } derive(Show)
 
 ///|
@@ -95,6 +99,119 @@ pub(all) struct Mixer {
   resample_quality : ResampleQuality
   mut next_voice_id : Int
 }
+
+///|
+/// ADSR envelope configuration.
+pub(all) struct EnvelopeConfig {
+  attack : Float // seconds
+  decay : Float // seconds
+  sustain : Float // level [0.0, 1.0]
+  release_time : Float // seconds
+} derive(Eq, Show)
+
+///|
+/// Envelope phase in ADSR state machine.
+pub(all) enum EnvelopePhase {
+  Attack
+  Decay
+  Sustain
+  Release
+  Done
+} derive(Eq, Show)
+
+///|
+/// ADSR envelope state machine.
+pub(all) struct Envelope {
+  config : EnvelopeConfig
+  sample_rate : Int
+  mut phase : EnvelopePhase
+  mut level : Float
+  mut phase_position : Int
+  mut release_start_level : Float
+} derive(Show)
+
+///|
+/// Biquad filter state (Direct Form II Transposed).
+pub(all) struct BiquadState {
+  b0 : Float
+  b1 : Float
+  b2 : Float
+  a1 : Float
+  a2 : Float
+  mut z1 : Float
+  mut z2 : Float
+} derive(Show)
+
+///|
+/// Delay effect state.
+pub(all) struct DelayState {
+  buffer : FixedArray[Float]
+  mut write_pos : Int
+  delay_samples : Int
+  feedback : Float
+  mix : Float
+} derive(Show)
+
+///|
+/// Effect node in the processing chain.
+pub(all) enum EffectNode {
+  Lowpass(BiquadState)
+  Highpass(BiquadState)
+  Delay(DelayState)
+} derive(Show)
+
+///|
+/// Cache eviction policy for audio assets.
+pub(all) enum CachePolicy {
+  AlwaysCache
+  Normal
+  StreamPrefer
+} derive(Eq, Show)
+
+///|
+/// Single entry in the asset cache.
+pub(all) struct CacheEntry {
+  buffer : AudioBuffer
+  policy : CachePolicy
+  byte_size : Int
+  mut last_access : Int
+} derive(Show)
+
+///|
+/// LRU asset cache for audio buffers.
+pub(all) struct AssetCache {
+  entries : Map[String, CacheEntry]
+  mut total_bytes : Int
+  max_bytes : Int
+  max_entries : Int
+  mut access_counter : Int
+} derive(Show)
+
+///|
+/// LSB-first bit reader for Vorbis bitstream parsing.
+pub(all) struct BitReader {
+  data : Bytes
+  length_bits : Int
+  mut bit_pos : Int
+} derive(Show)
+
+///|
+/// OGG page header.
+pub(all) struct OggPage {
+  header_type : Int
+  granule_position : Int64
+  serial_number : Int
+  page_sequence : Int
+  segments : Array[Bytes]
+} derive(Show)
+
+///|
+/// OGG container demuxer.
+pub(all) struct OggDemuxer {
+  data : Bytes
+  mut offset : Int
+  mut current_packet : Array[Bytes]
+} derive(Show)
 
 ///|
 /// Audio subsystem errors.
