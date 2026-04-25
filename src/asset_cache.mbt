@@ -43,7 +43,7 @@ pub fn cache_put(
   // Evict until we have space
   while cache.total_bytes + byte_size > cache.max_bytes ||
         cache.entries.length() >= cache.max_entries {
-    if not(evict_one(cache)) {
+    if !(evict_one(cache)) {
       break
     }
   }

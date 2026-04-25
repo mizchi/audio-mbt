@@ -31,7 +31,7 @@ pub fn new_audio_runtime(sample_rate : Int, tps : Int) -> AudioRuntime {
 ///|
 /// Run one game tick: flush commands, mix audio, write to backend, track latency.
 pub fn audio_tick(rt : AudioRuntime) -> Unit {
-  if not(rt.initialized) {
+  if !(rt.initialized) {
     let hooks = get_audio_backend_hooks()
     (hooks.initialize)(rt.mixer.sample_rate, rt.mixer.channels)
     rt.initialized = true

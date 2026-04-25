@@ -27,7 +27,7 @@ pub fn streaming_fill(source : StreamingSource, min_frames : Int) -> Unit {
     temp_size * source.channels,
     0.0,
   )
-  while source.ring.frames_available < min_frames && not(source.ended) {
+  while source.ring.frames_available < min_frames && !(source.ended) {
     let free = ring_free(source.ring)
     if free == 0 {
       break

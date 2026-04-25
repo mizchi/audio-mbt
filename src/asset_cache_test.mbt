@@ -89,7 +89,7 @@ test "asset cache explicit evict" {
   @audio.cache_put(cache, "test", buf)
   assert_true(@audio.cache_evict(cache, "test"))
   assert_true(@audio.cache_get(cache, "test") is None)
-  assert_true(not(@audio.cache_evict(cache, "test")))
+  assert_true(!(@audio.cache_evict(cache, "test")))
 }
 
 ///|

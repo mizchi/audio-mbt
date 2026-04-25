@@ -8,7 +8,7 @@ fn decode_floor1(
   n : Int,
 ) -> Array[Float]? raise AudioError {
   let nonzero = read_bit(br)
-  if not(nonzero) {
+  if !(nonzero) {
     return None
   }
   let range_vals = [256, 128, 86, 64]

@@ -25,7 +25,7 @@ fn decode_residue(
     // Type 2: interleaved channels
     let mut actual_ch = 0
     for c in 0..<ch {
-      if not(do_not_decode[c]) {
+      if !(do_not_decode[c]) {
         actual_ch = actual_ch + 1
       }
     }
@@ -45,7 +45,7 @@ fn decode_residue(
     // De-interleave
     let mut ch_idx = 0
     for c in 0..<ch {
-      if not(do_not_decode[c]) {
+      if !(do_not_decode[c]) {
         for i in 0..<n {
           let idx = i * actual_ch + ch_idx
           if idx < interleaved.length() {
@@ -58,7 +58,7 @@ fn decode_residue(
   } else {
     // Type 0 or 1: per-channel
     for c in 0..<ch {
-      if not(do_not_decode[c]) {
+      if !(do_not_decode[c]) {
         decode_residue_partition(
           br,
           residue,
