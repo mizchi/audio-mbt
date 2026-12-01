@@ -31,10 +31,9 @@ test "set_audio_backend_hooks injects custom hook" {
   (h.suspend)()
   (h.resume_playback)()
   (h.close)()
-  inspect(
-    call_log,
-    content="[\"init(48000,2)\", \"write(4)\", \"suspend\", \"resume_playback\", \"close\"]",
-  )
+  assert_eq(call_log, [
+    "init(48000,2)", "write(4)", "suspend", "resume_playback", "close",
+  ])
   inspect((h.report_consumed)(), content="42")
   // Cleanup
   @audio.reset_audio_backend_hooks()

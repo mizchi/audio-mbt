@@ -1,8 +1,8 @@
 ///|
 /// Create a new stereo mixer at the given sample rate.
 pub fn new_mixer(
-  sample_rate : Int,
-  resample_quality? : ResampleQuality = Linear,
+  sample_rate : Int32,
+  resample_quality~ : ResampleQuality = Linear,
 ) -> Mixer {
   Mixer::{
     voices: [],
@@ -19,10 +19,10 @@ pub fn new_mixer(
 pub fn new_voice(
   mixer : Mixer,
   source : AudioSource,
-  gain? : Float = 1.0,
-  pan? : Float = 0.0,
-  looping? : Bool = false,
-  envelope? : Envelope? = None,
+  gain~ : Float = 1.0,
+  pan~ : Float = 0.0,
+  looping~ : Bool = false,
+  envelope~ : Envelope? = None,
 ) -> Voice {
   let id = VoiceId(mixer.next_voice_id)
   mixer.next_voice_id = mixer.next_voice_id + 1
@@ -48,10 +48,10 @@ pub fn new_voice(
 pub fn new_voice_from_buffer(
   mixer : Mixer,
   buffer : AudioBuffer,
-  gain? : Float = 1.0,
-  pan? : Float = 0.0,
-  looping? : Bool = false,
-  envelope? : Envelope? = None,
+  gain~ : Float = 1.0,
+  pan~ : Float = 0.0,
+  looping~ : Bool = false,
+  envelope~ : Envelope? = None,
 ) -> Voice {
   new_voice(
     mixer,
@@ -85,7 +85,7 @@ pub fn pan_gains(pan : Float) -> (Float, Float) {
 ///|
 /// Mix all playing voices into the output buffer for the given number of frames.
 /// Output is interleaved stereo (2 channels). Buffer must have length >= frames * 2.
-pub fn tick(mixer : Mixer, frames : Int, output : FixedArray[Float]) -> Unit {
+pub fn tick(mixer : Mixer, frames : Int32, output : FixedArray[Float]) -> Unit {
   // Zero the output buffer
   output.fill(0.0, end=frames * 2)
   for voice in mixer.voices {

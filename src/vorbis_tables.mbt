@@ -1,6 +1,6 @@
 ///|
 /// Integer log base 2 (floor). Returns 0 for input 0.
-fn ilog(x : Int) -> Int {
+fn ilog(x : Int32) -> Int32 {
   let mut val = x
   let mut count = 0
   while val > 0 {
@@ -12,7 +12,7 @@ fn ilog(x : Int) -> Int {
 
 ///|
 /// Bit-reverse an n-bit integer.
-fn bit_reverse(x : Int, bits : Int) -> Int {
+fn bit_reverse(x : Int32, bits : Int32) -> Int32 {
   let mut result = 0
   let mut val = x
   for _ in 0..<bits {
@@ -25,7 +25,7 @@ fn bit_reverse(x : Int, bits : Int) -> Int {
 ///|
 /// Compute float32 from Vorbis packed representation.
 /// Vorbis uses a custom float format: 1 sign bit, 5 exponent bits, 21 mantissa bits.
-fn float32_unpack(x : Int) -> Float {
+fn float32_unpack(x : Int32) -> Float {
   let mantissa = x & 0x1FFFFF
   let sign = x & 0x80000000
   let exponent = (x & 0x7FE00000) >> 21

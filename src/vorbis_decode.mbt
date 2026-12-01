@@ -1,68 +1,73 @@
 ///|
 /// Vorbis stream configuration parsed from headers.
+#derive(Show)
 struct VorbisInfo {
-  channels : Int
-  sample_rate : Int
-  blocksize_0 : Int
-  blocksize_1 : Int
+  channels : Int32
+  sample_rate : Int32
+  blocksize_0 : Int32
+  blocksize_1 : Int32
   codebooks : Array[VorbisCodebook]
   floors : Array[VorbisFloorConfig]
   residues : Array[VorbisResidueConfig]
   mappings : Array[VorbisMapping]
   modes : Array[VorbisMode]
-} derive(Show)
+}
 
 ///|
 /// Vorbis floor type 1 configuration.
+#derive(Show)
 struct VorbisFloorConfig {
-  partitions : Int
-  partition_class : Array[Int]
-  class_dimensions : Array[Int]
-  class_subclasses : Array[Int]
-  class_masterbooks : Array[Int]
-  subclass_books : Array[Array[Int]]
-  multiplier : Int
-  x_list : Array[Int]
-  sorted_index : Array[Int]
-} derive(Show)
+  partitions : Int32
+  partition_class : Array[Int32]
+  class_dimensions : Array[Int32]
+  class_subclasses : Array[Int32]
+  class_masterbooks : Array[Int32]
+  subclass_books : Array[Array[Int32]]
+  multiplier : Int32
+  x_list : Array[Int32]
+  sorted_index : Array[Int32]
+}
 
 ///|
 /// Vorbis residue configuration.
+#derive(Show)
 struct VorbisResidueConfig {
-  residue_type : Int
-  begin : Int
-  end_ : Int
-  partition_size : Int
-  classifications : Int
-  classbook : Int
-  cascade : Array[Int]
-  books : Array[Array[Int]]
-} derive(Show)
+  residue_type : Int32
+  begin : Int32
+  end_ : Int32
+  partition_size : Int32
+  classifications : Int32
+  classbook : Int32
+  cascade : Array[Int32]
+  books : Array[Array[Int32]]
+}
 
 ///|
 /// Vorbis channel mapping.
+#derive(Show)
 struct VorbisMapping {
-  submaps : Int
-  coupling_steps : Int
-  coupling_magnitude : Array[Int]
-  coupling_angle : Array[Int]
-  mux : Array[Int]
-  submap_floor : Array[Int]
-  submap_residue : Array[Int]
-} derive(Show)
+  submaps : Int32
+  coupling_steps : Int32
+  coupling_magnitude : Array[Int32]
+  coupling_angle : Array[Int32]
+  mux : Array[Int32]
+  submap_floor : Array[Int32]
+  submap_residue : Array[Int32]
+}
 
 ///|
 /// Vorbis mode configuration.
+#derive(Show)
 struct VorbisMode {
   block_flag : Bool
-  mapping : Int
-} derive(Show)
+  mapping : Int32
+}
 
 ///|
 /// Parse the Vorbis identification header.
 fn parse_identification_header(
   data : Bytes,
-) -> (Int, Int, Int, Int) raise AudioError {
+) -> (Int32, Int32, Int32, Int32) raise AudioError {
   if data.length() < 30 {
     raise AudioError::DecodeFailed("Vorbis: identification header too short")
   }
@@ -92,7 +97,7 @@ fn parse_identification_header(
 /// Parse the Vorbis setup header (codebooks, floors, residues, mappings, modes).
 fn parse_setup_header(
   data : Bytes,
-  channels : Int,
+  channels : Int32,
 ) -> (
   Array[VorbisCodebook],
   Array[VorbisFloorConfig],
@@ -155,7 +160,7 @@ fn parse_setup_header(
     let _window_type = read_bits(br, 16)
     let _transform_type = read_bits(br, 16)
     let mapping = read_bits(br, 8)
-    modes.push(VorbisMode::{ block_flag, mapping })
+    modes.push(VorbisMode::{ block_flag, mapping, })
   }
   (codebooks, floors, residues, mappings, modes)
 }
@@ -170,7 +175,7 @@ fn parse_floor_config(br : BitReader) -> VorbisFloorConfig raise AudioError {
     )
   }
   let partitions = read_bits(br, 5)
-  let partition_class : Array[Int] = []
+  let partition_class : Array[Int32] = []
   let mut max_class = -1
   for _ in 0..<partitions {
     let cls = read_bits(br, 4)
@@ -179,10 +184,10 @@ fn parse_floor_config(br : BitReader) -> VorbisFloorConfig raise AudioError {
       max_class = cls
     }
   }
-  let class_dimensions : Array[Int] = []
-  let class_subclasses : Array[Int] = []
-  let class_masterbooks : Array[Int] = []
-  let subclass_books : Array[Array[Int]] = []
+  let class_dimensions : Array[Int32] = []
+  let class_subclasses : Array[Int32] = []
+  let class_masterbooks : Array[Int32] = []
+  let subclass_books : Array[Array[Int32]] = []
   for _ in 0..<=max_class {
     let dim = read_bits(br, 3) + 1
     class_dimensions.push(dim)
@@ -190,7 +195,7 @@ fn parse_floor_config(br : BitReader) -> VorbisFloorConfig raise AudioError {
     class_subclasses.push(sub)
     let master = if sub > 0 { read_bits(br, 8) } else { 0 }
     class_masterbooks.push(master)
-    let books : Array[Int] = []
+    let books : Array[Int32] = []
     let num_sub = 1 << sub
     for _ in 0..<num_sub {
       books.push(read_bits(br, 8) - 1)
@@ -199,7 +204,7 @@ fn parse_floor_config(br : BitReader) -> VorbisFloorConfig raise AudioError {
   }
   let multiplier = read_bits(br, 2) + 1
   let range_bits = read_bits(br, 4)
-  let x_list : Array[Int] = [0, 1 << range_bits]
+  let x_list : Array[Int32] = [0, 1 << range_bits]
   for i in 0..<partitions {
     let cls = partition_class[i]
     let dim = class_dimensions[cls]
@@ -208,7 +213,7 @@ fn parse_floor_config(br : BitReader) -> VorbisFloorConfig raise AudioError {
     }
   }
   // Compute sorted indices
-  let sorted_index : Array[Int] = []
+  let sorted_index : Array[Int32] = []
   for i in 0..<x_list.length() {
     sorted_index.push(i)
   }
@@ -243,7 +248,7 @@ fn parse_residue_config(
   let partition_size = read_bits(br, 24) + 1
   let classifications = read_bits(br, 6) + 1
   let classbook = read_bits(br, 8)
-  let cascade : Array[Int] = []
+  let cascade : Array[Int32] = []
   for _ in 0..<classifications {
     let mut high_bits = 0
     let low_bits = read_bits(br, 3)
@@ -253,9 +258,9 @@ fn parse_residue_config(
     }
     cascade.push(high_bits * 8 + low_bits)
   }
-  let books : Array[Array[Int]] = []
+  let books : Array[Array[Int32]] = []
   for i in 0..<classifications {
-    let entry : Array[Int] = []
+    let entry : Array[Int32] = []
     for j in 0..<8 {
       if (cascade[i] & (1 << j)) != 0 {
         entry.push(read_bits(br, 8))
@@ -282,7 +287,7 @@ fn parse_residue_config(
 /// Parse a mapping configuration.
 fn parse_mapping(
   br : BitReader,
-  channels : Int,
+  channels : Int32,
 ) -> VorbisMapping raise AudioError {
   let mapping_type = read_bits(br, 16)
   if mapping_type != 0 {
@@ -290,8 +295,8 @@ fn parse_mapping(
   }
   let submaps = if read_bit(br) { read_bits(br, 4) + 1 } else { 1 }
   let mut coupling_steps = 0
-  let coupling_magnitude : Array[Int] = []
-  let coupling_angle : Array[Int] = []
+  let coupling_magnitude : Array[Int32] = []
+  let coupling_angle : Array[Int32] = []
   if read_bit(br) {
     coupling_steps = read_bits(br, 8) + 1
     let ch_bits = ilog(channels - 1)
@@ -304,7 +309,7 @@ fn parse_mapping(
   if reserved != 0 {
     raise AudioError::DecodeFailed("Vorbis: mapping reserved bits non-zero")
   }
-  let mux : Array[Int] = []
+  let mux : Array[Int32] = []
   if submaps > 1 {
     for _ in 0..<channels {
       mux.push(read_bits(br, 4))
@@ -314,8 +319,8 @@ fn parse_mapping(
       mux.push(0)
     }
   }
-  let submap_floor : Array[Int] = []
-  let submap_residue : Array[Int] = []
+  let submap_floor : Array[Int32] = []
+  let submap_residue : Array[Int32] = []
   for _ in 0..<submaps {
     read_bits(br, 8) |> ignore // unused time config
     submap_floor.push(read_bits(br, 8))
@@ -426,5 +431,5 @@ pub fn decode_ogg(raw : Bytes) -> AudioBuffer raise AudioError {
   for i in 0..<samples.length() {
     data[i] = samples[i]
   }
-  AudioBuffer::{ channels: info.channels, sample_rate: info.sample_rate, data }
+  AudioBuffer::{ channels: info.channels, sample_rate: info.sample_rate, data, }
 }

@@ -1,9 +1,9 @@
 ///|
 /// Create a new AudioBuffer with zeroed samples.
 pub fn new_audio_buffer(
-  channels : Int,
-  sample_rate : Int,
-  frames : Int,
+  channels : Int32,
+  sample_rate : Int32,
+  frames : Int32,
 ) -> AudioBuffer {
   AudioBuffer::{
     channels,
@@ -14,7 +14,7 @@ pub fn new_audio_buffer(
 
 ///|
 /// Number of frames in the buffer.
-pub fn frame_count(buf : AudioBuffer) -> Int {
+pub fn frame_count(buf : AudioBuffer) -> Int32 {
   buf.data.length() / buf.channels
 }
 
@@ -26,7 +26,7 @@ pub fn duration_secs(buf : AudioBuffer) -> Float {
 
 ///|
 /// Get sample value at (frame, channel). Interleaved layout.
-pub fn get_sample(buf : AudioBuffer, frame : Int, channel : Int) -> Float {
+pub fn get_sample(buf : AudioBuffer, frame : Int32, channel : Int32) -> Float {
   buf.data[frame * buf.channels + channel]
 }
 
@@ -34,8 +34,8 @@ pub fn get_sample(buf : AudioBuffer, frame : Int, channel : Int) -> Float {
 /// Set sample value at (frame, channel). Interleaved layout.
 pub fn set_sample(
   buf : AudioBuffer,
-  frame : Int,
-  channel : Int,
+  frame : Int32,
+  channel : Int32,
   value : Float,
 ) -> Unit {
   buf.data[frame * buf.channels + channel] = value

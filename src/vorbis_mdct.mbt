@@ -1,7 +1,7 @@
 ///|
 /// Perform inverse MDCT (IMDCT) on the input spectrum.
 /// Takes N/2 spectral coefficients and produces N time-domain samples.
-fn imdct(input : Array[Float], n : Int) -> Array[Float] {
+fn imdct(input : Array[Float], n : Int32) -> Array[Float] {
   let half_n = n / 2
   let output : Array[Float] = Array::make(n, (0.0 : Float))
   let pi = Float::from_double(@math.PI)

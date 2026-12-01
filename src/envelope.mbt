@@ -1,6 +1,6 @@
 ///|
 /// Create a new ADSR envelope.
-pub fn new_envelope(config : EnvelopeConfig, sample_rate : Int) -> Envelope {
+pub fn new_envelope(config : EnvelopeConfig, sample_rate : Int32) -> Envelope {
   Envelope::{
     config,
     sample_rate,

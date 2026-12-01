@@ -1,6 +1,6 @@
 ///|
 /// Get the frame count of an audio source.
-pub fn source_frame_count(source : AudioSource) -> Int {
+pub fn source_frame_count(source : AudioSource) -> Int32 {
   match source {
     Buffer(buf) => frame_count(buf)
     Stream(s) => s.ring.frames_available
@@ -9,7 +9,7 @@ pub fn source_frame_count(source : AudioSource) -> Int {
 
 ///|
 /// Get the sample rate of an audio source.
-pub fn source_sample_rate(source : AudioSource) -> Int {
+pub fn source_sample_rate(source : AudioSource) -> Int32 {
   match source {
     Buffer(buf) => buf.sample_rate
     Stream(s) => s.sample_rate
@@ -18,7 +18,7 @@ pub fn source_sample_rate(source : AudioSource) -> Int {
 
 ///|
 /// Get the channel count of an audio source.
-pub fn source_channels(source : AudioSource) -> Int {
+pub fn source_channels(source : AudioSource) -> Int32 {
   match source {
     Buffer(buf) => buf.channels
     Stream(s) => s.channels
@@ -29,8 +29,8 @@ pub fn source_channels(source : AudioSource) -> Int {
 /// Read a sample from an audio source at the given frame and channel.
 pub fn read_source_sample(
   source : AudioSource,
-  frame : Int,
-  channel : Int,
+  frame : Int32,
+  channel : Int32,
 ) -> Float {
   match source {
     Buffer(buf) => {

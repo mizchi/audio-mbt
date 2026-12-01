@@ -211,7 +211,7 @@ test "compat: RingBuffer" {
 
 ///|
 test "compat: StreamingSource" {
-  let pull_fn : (FixedArray[Float], Int) -> Int = fn(buf, frames) {
+  let pull_fn : (FixedArray[Float], Int32) -> Int32 = fn(buf, frames) {
     for i in 0..<frames {
       buf[i] = 0.5
     }

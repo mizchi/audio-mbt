@@ -1,12 +1,12 @@
 ///|
 /// Create a new LSB-first bit reader from bytes.
 fn new_bit_reader(data : Bytes) -> BitReader {
-  BitReader::{ data, length_bits: data.length() * 8, bit_pos: 0 }
+  BitReader::{ data, length_bits: data.length() * 8, bit_pos: 0, }
 }
 
 ///|
 /// Read n bits from the bitstream (LSB-first). Returns the value.
-fn read_bits(br : BitReader, n : Int) -> Int raise AudioError {
+fn read_bits(br : BitReader, n : Int32) -> Int32 raise AudioError {
   if n == 0 {
     return 0
   }
@@ -39,7 +39,7 @@ fn read_bit(br : BitReader) -> Bool raise AudioError {
 
 ///|
 /// Return the number of bits remaining in the reader.
-fn bits_remaining(br : BitReader) -> Int {
+fn bits_remaining(br : BitReader) -> Int32 {
   br.length_bits - br.bit_pos
 }
 

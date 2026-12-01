@@ -1,7 +1,7 @@
 ///|
 /// Compute Vorbis window function value.
 /// w(i) = sin(π/2 · sin²(π(i+0.5)/n))
-fn vorbis_window(i : Int, n : Int) -> Float {
+fn vorbis_window(i : Int32, n : Int32) -> Float {
   let pi = Float::from_double(@math.PI)
   let half_pi = pi / (2.0 : Float)
   let inner = pi * (Float::from_int(i) + 0.5) / Float::from_int(n)
@@ -12,7 +12,7 @@ fn vorbis_window(i : Int, n : Int) -> Float {
 
 ///|
 /// Apply the Vorbis window function to a buffer in place.
-fn apply_vorbis_window(data : Array[Float], n : Int) -> Unit {
+fn apply_vorbis_window(data : Array[Float], n : Int32) -> Unit {
   for i in 0..<n {
     if i < data.length() {
       data[i] = data[i] * vorbis_window(i, n)

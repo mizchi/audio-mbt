@@ -4,8 +4,8 @@ fn decode_residue(
   br : BitReader,
   residue : VorbisResidueConfig,
   codebooks : Array[VorbisCodebook],
-  n : Int,
-  ch : Int,
+  n : Int32,
+  ch : Int32,
   do_not_decode : Array[Bool],
 ) -> Array[Array[Float]] raise AudioError {
   let output : Array[Array[Float]] = []
@@ -25,7 +25,7 @@ fn decode_residue(
     // Type 2: interleaved channels
     let mut actual_ch = 0
     for c in 0..<ch {
-      if !(do_not_decode[c]) {
+      if !do_not_decode[c] {
         actual_ch = actual_ch + 1
       }
     }
@@ -45,7 +45,7 @@ fn decode_residue(
     // De-interleave
     let mut ch_idx = 0
     for c in 0..<ch {
-      if !(do_not_decode[c]) {
+      if !do_not_decode[c] {
         for i in 0..<n {
           let idx = i * actual_ch + ch_idx
           if idx < interleaved.length() {
@@ -58,7 +58,7 @@ fn decode_residue(
   } else {
     // Type 0 or 1: per-channel
     for c in 0..<ch {
-      if !(do_not_decode[c]) {
+      if !do_not_decode[c] {
         decode_residue_partition(
           br,
           residue,
@@ -79,9 +79,9 @@ fn decode_residue_partition(
   br : BitReader,
   residue : VorbisResidueConfig,
   codebooks : Array[VorbisCodebook],
-  classwords : Int,
+  classwords : Int32,
   output : Array[Float],
-  n_to_decode : Int,
+  n_to_decode : Int32,
 ) -> Unit raise AudioError {
   let mut partition_count = 0
   while partition_count < n_to_decode {
@@ -91,7 +91,7 @@ fn decode_residue_partition(
     }
     let temp = codebook_decode(codebooks[residue.classbook], br)
     let mut t = temp
-    let classifications : Array[Int] = Array::make(classwords, 0)
+    let classifications : Array[Int32] = Array::make(classwords, 0)
     for j in (classwords - 1)..<=0 {
       if j < 0 {
         break

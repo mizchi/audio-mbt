@@ -5,15 +5,15 @@ fn decode_floor1(
   br : BitReader,
   floor : VorbisFloorConfig,
   codebooks : Array[VorbisCodebook],
-  n : Int,
+  n : Int32,
 ) -> Array[Float]? raise AudioError {
   let nonzero = read_bit(br)
-  if !(nonzero) {
+  if !nonzero {
     return None
   }
   let range_vals = [256, 128, 86, 64]
   let range = range_vals[floor.multiplier - 1]
-  let y_list : Array[Int] = Array::make(floor.x_list.length(), 0)
+  let y_list : Array[Int32] = Array::make(floor.x_list.length(), 0)
   // Read floor1 Y values
   y_list[0] = read_bits(br, ilog(range - 1))
   y_list[1] = read_bits(br, ilog(range - 1))
@@ -50,9 +50,9 @@ fn decode_floor1(
 /// Synthesize floor type 1 curve from decoded Y values.
 fn synthesize_floor1_curve(
   floor : VorbisFloorConfig,
-  y_list : Array[Int],
-  n : Int,
-  range : Int,
+  y_list : Array[Int32],
+  n : Int32,
+  range : Int32,
 ) -> Array[Float] {
   let result : Array[Float] = Array::make(n, (0.0 : Float))
   let num_points = floor.x_list.length()
@@ -86,11 +86,11 @@ fn synthesize_floor1_curve(
 /// Render a line segment into the floor curve.
 fn render_line(
   output : Array[Float],
-  x0 : Int,
-  y0 : Int,
-  x1 : Int,
-  y1 : Int,
-  n : Int,
+  x0 : Int32,
+  y0 : Int32,
+  x1 : Int32,
+  y1 : Int32,
+  n : Int32,
 ) -> Unit {
   let dx = x1 - x0
   let dy = y1 - y0
@@ -120,7 +120,7 @@ fn render_line(
 ///|
 /// Inverse dB lookup for floor1 values.
 /// Simplified: maps integer floor values to linear amplitude.
-fn floor1_inverse_db(val : Int) -> Float {
+fn floor1_inverse_db(val : Int32) -> Float {
   if val <= 0 {
     return 0.0
   }
