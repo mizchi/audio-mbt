@@ -2,10 +2,10 @@
 /// Build a minimal WAV file in memory for testing.
 /// 16-bit PCM, mono or stereo.
 fn build_test_wav(
-  channels : Int,
-  sample_rate : Int,
-  bits_per_sample : Int,
-  samples : Array[Int],
+  channels : Int32,
+  sample_rate : Int32,
+  bits_per_sample : Int32,
+  samples : Array[Int32],
 ) -> Bytes {
   let bytes_per_sample = bits_per_sample / 8
   let data_size = samples.length() * bytes_per_sample
@@ -52,13 +52,13 @@ fn build_test_wav(
 }
 
 ///|
-fn push_u16le(buf : Array[Byte], v : Int) -> Unit {
+fn push_u16le(buf : Array[Byte], v : Int32) -> Unit {
   buf.push((v & 0xFF).to_byte())
   buf.push(((v >> 8) & 0xFF).to_byte())
 }
 
 ///|
-fn push_u32le(buf : Array[Byte], v : Int) -> Unit {
+fn push_u32le(buf : Array[Byte], v : Int32) -> Unit {
   buf.push((v & 0xFF).to_byte())
   buf.push(((v >> 8) & 0xFF).to_byte())
   buf.push(((v >> 16) & 0xFF).to_byte())
@@ -66,7 +66,7 @@ fn push_u32le(buf : Array[Byte], v : Int) -> Unit {
 }
 
 ///|
-fn push_i16le(buf : Array[Byte], v : Int) -> Unit {
+fn push_i16le(buf : Array[Byte], v : Int32) -> Unit {
   let u = if v < 0 { v + 0x10000 } else { v }
   push_u16le(buf, u)
 }
@@ -148,13 +148,13 @@ test "decode_wav 8-bit mono" {
 ///|
 test "decode_wav invalid header" {
   let bytes = Bytes::make(44, b'\x00')
-  let result : Result[@audio.AudioBuffer, _] = try? @audio.decode_wav(bytes)
+  let result = Ok(@audio.decode_wav(bytes)) catch { error => Err(error) }
   assert_true(result is Err(_))
 }
 
 ///|
 test "decode_wav too short" {
   let bytes = Bytes::make(10, b'\x00')
-  let result : Result[@audio.AudioBuffer, _] = try? @audio.decode_wav(bytes)
+  let result = Ok(@audio.decode_wav(bytes)) catch { error => Err(error) }
   assert_true(result is Err(_))
 }

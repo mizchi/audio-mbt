@@ -3,8 +3,8 @@
 pub(all) struct AudioRuntime {
   mixer : Mixer
   output_buffer : FixedArray[Float]
-  frames_per_tick : Int
-  mut tick_count : Int
+  frames_per_tick : Int32
+  mut tick_count : Int32
   mut initialized : Bool
   command_queue : CommandQueue
   latency_monitor : LatencyMonitor
@@ -14,7 +14,7 @@ pub(all) struct AudioRuntime {
 /// Create a new audio runtime.
 /// sample_rate: output sample rate (e.g. 44100)
 /// tps: ticks per second (e.g. 60 for 60fps game loop)
-pub fn new_audio_runtime(sample_rate : Int, tps : Int) -> AudioRuntime {
+pub fn new_audio_runtime(sample_rate : Int32, tps : Int32) -> AudioRuntime {
   let frames_per_tick = sample_rate / tps
   let buffer_size = frames_per_tick * 2 // stereo
   AudioRuntime::{
@@ -31,7 +31,7 @@ pub fn new_audio_runtime(sample_rate : Int, tps : Int) -> AudioRuntime {
 ///|
 /// Run one game tick: flush commands, mix audio, write to backend, track latency.
 pub fn audio_tick(rt : AudioRuntime) -> Unit {
-  if !(rt.initialized) {
+  if !rt.initialized {
     let hooks = get_audio_backend_hooks()
     (hooks.initialize)(rt.mixer.sample_rate, rt.mixer.channels)
     rt.initialized = true
@@ -54,9 +54,9 @@ pub fn audio_tick(rt : AudioRuntime) -> Unit {
 pub fn play_sound(
   rt : AudioRuntime,
   buffer : AudioBuffer,
-  gain? : Float = 1.0,
-  pan? : Float = 0.0,
-  looping? : Bool = false,
+  gain~ : Float = 1.0,
+  pan~ : Float = 0.0,
+  looping~ : Bool = false,
 ) -> VoiceId {
   let voice = new_voice_from_buffer(rt.mixer, buffer, gain~, pan~, looping~)
   add_voice(rt.mixer, voice)

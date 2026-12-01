@@ -1,7 +1,7 @@
 ///|
 /// Create a new OGG demuxer from raw bytes.
 fn new_ogg_demuxer(data : Bytes) -> OggDemuxer {
-  OggDemuxer::{ data, offset: 0, current_packet: [] }
+  OggDemuxer::{ data, offset: 0, current_packet: [], }
 }
 
 ///|
@@ -29,7 +29,7 @@ fn read_ogg_page(demuxer : OggDemuxer) -> OggPage raise AudioError {
     raise AudioError::DecodeFailed("OGG: truncated segment table")
   }
   // Read segment table
-  let segment_sizes : Array[Int] = []
+  let segment_sizes : Array[Int32] = []
   let mut data_size = 0
   for i in 0..<num_segments {
     let seg_size = read_u8(data, off + 27 + i)
@@ -117,9 +117,9 @@ fn next_packet(demuxer : OggDemuxer) -> Bytes? raise AudioError {
 ///|
 /// Build a minimal OGG page with given segments (test helper).
 fn build_ogg_page(
-  header_type : Int,
-  serial : Int,
-  page_seq : Int,
+  header_type : Int32,
+  serial : Int32,
+  page_seq : Int32,
   segment_data : Array[Array[Byte]],
 ) -> Array[Byte] {
   let result : Array[Byte] = []

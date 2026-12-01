@@ -1,21 +1,21 @@
 ///|
 /// Backend hooks for platform-specific audio output.
 pub(all) struct AudioBackendHooks {
-  initialize : (Int, Int) -> Unit // (sample_rate, channels)
-  write : (FixedArray[Float], Int) -> Unit // (buffer, frames)
+  initialize : (Int32, Int32) -> Unit // (sample_rate, channels)
+  write : (FixedArray[Float], Int32) -> Unit // (buffer, frames)
   suspend : () -> Unit
   resume_playback : () -> Unit
   close : () -> Unit
-  report_consumed : () -> Int // returns frames consumed by backend
+  report_consumed : () -> Int32 // returns frames consumed by backend
 }
 
 ///|
-fn noop_initialize(_sample_rate : Int, _channels : Int) -> Unit {
+fn noop_initialize(_sample_rate : Int32, _channels : Int32) -> Unit {
   ()
 }
 
 ///|
-fn noop_write(_buf : FixedArray[Float], _frames : Int) -> Unit {
+fn noop_write(_buf : FixedArray[Float], _frames : Int32) -> Unit {
   ()
 }
 
@@ -25,7 +25,7 @@ fn noop_unit() -> Unit {
 }
 
 ///|
-fn noop_report_consumed() -> Int {
+fn noop_report_consumed() -> Int32 {
   0
 }
 

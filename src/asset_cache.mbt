@@ -1,6 +1,6 @@
 ///|
 /// Create a new asset cache with given limits.
-pub fn new_asset_cache(max_bytes : Int, max_entries : Int) -> AssetCache {
+pub fn new_asset_cache(max_bytes : Int32, max_entries : Int32) -> AssetCache {
   AssetCache::{
     entries: {},
     total_bytes: 0,
@@ -29,7 +29,7 @@ pub fn cache_put(
   cache : AssetCache,
   key : String,
   buffer : AudioBuffer,
-  policy? : CachePolicy = Normal,
+  policy~ : CachePolicy = Normal,
 ) -> Unit {
   let byte_size = buffer.data.length() * 4 // Float = 4 bytes
   // If key already exists, remove old entry first
@@ -43,7 +43,7 @@ pub fn cache_put(
   // Evict until we have space
   while cache.total_bytes + byte_size > cache.max_bytes ||
         cache.entries.length() >= cache.max_entries {
-    if !(evict_one(cache)) {
+    if !evict_one(cache) {
       break
     }
   }

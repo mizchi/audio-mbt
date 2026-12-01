@@ -62,7 +62,7 @@ fn find_chunk(
   c1 : Byte,
   c2 : Byte,
   c3 : Byte,
-) -> (Int, Int) raise AudioError {
+) -> (Int32, Int32) raise AudioError {
   let len = raw.length()
   // Start after RIFF header (12 bytes)
   let mut offset = 12

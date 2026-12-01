@@ -1,11 +1,11 @@
 ///|
 /// Monitors audio latency and drift between producer and consumer.
 pub(all) struct LatencyMonitor {
-  mut frames_written : Int
-  mut ticks_elapsed : Int
-  mut drift_frames_val : Int
-  mut underrun_count : Int
-  mut max_drift : Int
+  mut frames_written : Int32
+  mut ticks_elapsed : Int32
+  mut drift_frames_val : Int32
+  mut underrun_count : Int32
+  mut max_drift : Int32
 }
 
 ///|
@@ -26,8 +26,8 @@ pub fn new_latency_monitor() -> LatencyMonitor {
 /// consumed: frames consumed by backend since last update.
 pub fn update_latency(
   monitor : LatencyMonitor,
-  frames_this_tick : Int,
-  consumed : Int,
+  frames_this_tick : Int32,
+  consumed : Int32,
 ) -> Unit {
   monitor.frames_written = monitor.frames_written + frames_this_tick
   monitor.ticks_elapsed = monitor.ticks_elapsed + 1
@@ -49,19 +49,19 @@ pub fn update_latency(
 
 ///|
 /// Get current drift in frames.
-pub fn drift_frames(monitor : LatencyMonitor) -> Int {
+pub fn drift_frames(monitor : LatencyMonitor) -> Int32 {
   monitor.drift_frames_val
 }
 
 ///|
 /// Get current drift in seconds.
-pub fn drift_secs(monitor : LatencyMonitor, sample_rate : Int) -> Float {
+pub fn drift_secs(monitor : LatencyMonitor, sample_rate : Int32) -> Float {
   Float::from_int(monitor.drift_frames_val) / Float::from_int(sample_rate)
 }
 
 ///|
 /// Get underrun count.
-pub fn underrun_count(monitor : LatencyMonitor) -> Int {
+pub fn underrun_count(monitor : LatencyMonitor) -> Int32 {
   monitor.underrun_count
 }
 

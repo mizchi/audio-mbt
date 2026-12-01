@@ -53,7 +53,7 @@ pub fn stop_voice(mixer : Mixer, id : VoiceId) -> Bool {
 
 ///|
 /// Seek a voice to a given frame position. Returns true if voice was found.
-pub fn seek_voice(mixer : Mixer, id : VoiceId, frame : Int) -> Bool {
+pub fn seek_voice(mixer : Mixer, id : VoiceId, frame : Int32) -> Bool {
   match find_voice(mixer, id) {
     Some(voice) => {
       voice.position = Float::from_int(frame)

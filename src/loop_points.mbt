@@ -3,11 +3,11 @@
 pub fn new_voice_with_loop(
   mixer : Mixer,
   source : AudioSource,
-  loop_start : Int,
-  loop_end : Int,
-  gain? : Float = 1.0,
-  pan? : Float = 0.0,
-  looping? : Bool = true,
+  loop_start : Int32,
+  loop_end : Int32,
+  gain~ : Float = 1.0,
+  pan~ : Float = 0.0,
+  looping~ : Bool = true,
 ) -> Voice {
   let id = VoiceId(mixer.next_voice_id)
   mixer.next_voice_id = mixer.next_voice_id + 1

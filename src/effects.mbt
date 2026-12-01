@@ -2,8 +2,8 @@
 /// Compute lowpass biquad filter coefficients (RBJ Audio EQ Cookbook).
 pub fn lowpass_coefficients(
   cutoff_hz : Float,
-  sample_rate : Int,
-  q? : Float = 0.707,
+  sample_rate : Int32,
+  q~ : Float = 0.707,
 ) -> BiquadState {
   let pi = Float::from_double(@math.PI)
   let sr = Float::from_int(sample_rate)
@@ -35,8 +35,8 @@ pub fn lowpass_coefficients(
 /// Compute highpass biquad filter coefficients (RBJ Audio EQ Cookbook).
 pub fn highpass_coefficients(
   cutoff_hz : Float,
-  sample_rate : Int,
-  q? : Float = 0.707,
+  sample_rate : Int32,
+  q~ : Float = 0.707,
 ) -> BiquadState {
   let pi = Float::from_double(@math.PI)
   let sr = Float::from_int(sample_rate)
@@ -78,9 +78,9 @@ pub fn biquad_process(state : BiquadState, input : Float) -> Float {
 /// Create a new delay effect.
 pub fn new_delay(
   delay_ms : Float,
-  sample_rate : Int,
-  feedback? : Float = 0.3,
-  mix? : Float = 0.5,
+  sample_rate : Int32,
+  feedback~ : Float = 0.3,
+  mix~ : Float = 0.5,
 ) -> DelayState {
   let sr = Float::from_int(sample_rate)
   let thousand : Float = 1000.0

@@ -1,7 +1,7 @@
 ///|
 /// Compute the resampling ratio (source_rate / output_rate).
 /// Ratio > 1.0 means downsampling, < 1.0 means upsampling.
-fn resample_ratio(source_rate : Int, output_rate : Int) -> Float {
+fn resample_ratio(source_rate : Int32, output_rate : Int32) -> Float {
   Float::from_int(source_rate) / Float::from_int(output_rate)
 }
 
@@ -11,8 +11,8 @@ fn resample_frame(
   quality : ResampleQuality,
   source : AudioSource,
   position : Float,
-  channel : Int,
-  frame_count : Int,
+  channel : Int32,
+  frame_count : Int32,
 ) -> Float {
   match quality {
     Nearest => resample_nearest(source, position, channel, frame_count)
@@ -22,7 +22,7 @@ fn resample_frame(
 }
 
 ///|
-fn clamp_frame(frame : Int, frame_count : Int) -> Int {
+fn clamp_frame(frame : Int32, frame_count : Int32) -> Int32 {
   if frame < 0 {
     0
   } else if frame >= frame_count {
@@ -36,8 +36,8 @@ fn clamp_frame(frame : Int, frame_count : Int) -> Int {
 fn resample_nearest(
   source : AudioSource,
   position : Float,
-  channel : Int,
-  frame_count : Int,
+  channel : Int32,
+  frame_count : Int32,
 ) -> Float {
   let frame = clamp_frame((position + 0.5).to_int(), frame_count)
   read_source_sample(source, frame, channel)
@@ -47,8 +47,8 @@ fn resample_nearest(
 fn resample_linear(
   source : AudioSource,
   position : Float,
-  channel : Int,
-  frame_count : Int,
+  channel : Int32,
+  frame_count : Int32,
 ) -> Float {
   let floor_pos = position.to_int()
   let frac = position - Float::from_int(floor_pos)
@@ -63,8 +63,8 @@ fn resample_linear(
 fn resample_cubic(
   source : AudioSource,
   position : Float,
-  channel : Int,
-  frame_count : Int,
+  channel : Int32,
+  frame_count : Int32,
 ) -> Float {
   let floor_pos = position.to_int()
   let frac = position - Float::from_int(floor_pos)

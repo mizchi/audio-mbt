@@ -1,6 +1,6 @@
 ///|
 /// Create a new ring buffer with the given capacity in frames.
-pub fn new_ring_buffer(capacity : Int, channels : Int) -> RingBuffer {
+pub fn new_ring_buffer(capacity : Int32, channels : Int32) -> RingBuffer {
   RingBuffer::{
     data: FixedArray::make(capacity * channels, 0.0),
     capacity,
@@ -13,13 +13,13 @@ pub fn new_ring_buffer(capacity : Int, channels : Int) -> RingBuffer {
 
 ///|
 /// Number of frames available for reading.
-pub fn ring_available(rb : RingBuffer) -> Int {
+pub fn ring_available(rb : RingBuffer) -> Int32 {
   rb.frames_available
 }
 
 ///|
 /// Number of frames of free space for writing.
-pub fn ring_free(rb : RingBuffer) -> Int {
+pub fn ring_free(rb : RingBuffer) -> Int32 {
   rb.capacity - rb.frames_available
 }
 
@@ -28,8 +28,8 @@ pub fn ring_free(rb : RingBuffer) -> Int {
 pub fn ring_write(
   rb : RingBuffer,
   src : FixedArray[Float],
-  frames : Int,
-) -> Int {
+  frames : Int32,
+) -> Int32 {
   let to_write = if frames > ring_free(rb) { ring_free(rb) } else { frames }
   for f in 0..<to_write {
     for ch in 0..<rb.channels {
@@ -45,7 +45,11 @@ pub fn ring_write(
 
 ///|
 /// Peek at a sample at the given frame offset from read_pos.
-pub fn ring_peek(rb : RingBuffer, frame_offset : Int, channel : Int) -> Float {
+pub fn ring_peek(
+  rb : RingBuffer,
+  frame_offset : Int32,
+  channel : Int32,
+) -> Float {
   if frame_offset < 0 || frame_offset >= rb.frames_available {
     return 0.0
   }
@@ -55,7 +59,7 @@ pub fn ring_peek(rb : RingBuffer, frame_offset : Int, channel : Int) -> Float {
 
 ///|
 /// Consume (advance read_pos) the given number of frames.
-pub fn ring_consume(rb : RingBuffer, frames : Int) -> Unit {
+pub fn ring_consume(rb : RingBuffer, frames : Int32) -> Unit {
   let to_consume = if frames > rb.frames_available {
     rb.frames_available
   } else {

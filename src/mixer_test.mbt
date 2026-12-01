@@ -20,7 +20,7 @@ test "pan_gains full right" {
 }
 
 ///|
-fn make_float_buf(size : Int) -> FixedArray[Float] {
+fn make_float_buf(size : Int32) -> FixedArray[Float] {
   FixedArray::make(size, 0.0)
 }
 

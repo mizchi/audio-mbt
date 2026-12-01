@@ -1,15 +1,16 @@
 ///|
 /// Commands for controlling the audio mixer from any thread.
+#derive(Show)
 pub(all) enum AudioCommand {
   PlaySource(AudioSource, Float, Float, Bool) // source, gain, pan, looping
   PauseVoice(VoiceId)
   ResumeVoice(VoiceId)
   StopVoice(VoiceId)
-  SeekVoice(VoiceId, Int)
+  SeekVoice(VoiceId, Int32)
   SetVoiceGain(VoiceId, Float)
   SetVoicePan(VoiceId, Float)
   SetMasterGain(Float)
-} derive(Show)
+}
 
 ///|
 /// Queue of audio commands to be flushed on the mixer thread.
@@ -21,7 +22,7 @@ pub(all) struct CommandQueue {
 ///|
 /// Create a new empty command queue.
 pub fn new_command_queue() -> CommandQueue {
-  CommandQueue::{ commands: [], pending_ids: [] }
+  CommandQueue::{ commands: [], pending_ids: [], }
 }
 
 ///|
@@ -48,7 +49,7 @@ pub fn enqueue(
 
 ///|
 /// Number of pending commands.
-pub fn queue_length(queue : CommandQueue) -> Int {
+pub fn queue_length(queue : CommandQueue) -> Int32 {
   queue.commands.length()
 }
 

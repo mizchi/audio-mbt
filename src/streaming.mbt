@@ -2,9 +2,9 @@
 /// Create a new streaming audio source.
 pub fn new_streaming_source(
   pull : PullCallback,
-  channels : Int,
-  sample_rate : Int,
-  buffer_frames? : Int = 4096,
+  channels : Int32,
+  sample_rate : Int32,
+  buffer_frames~ : Int32 = 4096,
 ) -> StreamingSource {
   StreamingSource::{
     ring: new_ring_buffer(buffer_frames, channels),
@@ -18,7 +18,7 @@ pub fn new_streaming_source(
 
 ///|
 /// Fill the streaming source's ring buffer until at least min_frames are available.
-pub fn streaming_fill(source : StreamingSource, min_frames : Int) -> Unit {
+pub fn streaming_fill(source : StreamingSource, min_frames : Int32) -> Unit {
   if source.ended {
     return
   }
@@ -27,7 +27,7 @@ pub fn streaming_fill(source : StreamingSource, min_frames : Int) -> Unit {
     temp_size * source.channels,
     0.0,
   )
-  while source.ring.frames_available < min_frames && !(source.ended) {
+  while source.ring.frames_available < min_frames && !source.ended {
     let free = ring_free(source.ring)
     if free == 0 {
       break
@@ -45,6 +45,6 @@ pub fn streaming_fill(source : StreamingSource, min_frames : Int) -> Unit {
 
 ///|
 /// Number of frames available in the streaming source.
-pub fn streaming_available(source : StreamingSource) -> Int {
+pub fn streaming_available(source : StreamingSource) -> Int32 {
   ring_available(source.ring)
 }

@@ -1,12 +1,12 @@
 ///|
 /// Read a single unsigned byte from bytes at offset.
-fn read_u8(bytes : Bytes, offset : Int) -> Int {
+fn read_u8(bytes : Bytes, offset : Int32) -> Int32 {
   bytes[offset].to_int()
 }
 
 ///|
 /// Read a little-endian unsigned 64-bit integer from bytes at offset.
-fn read_u64le(bytes : Bytes, offset : Int) -> Int64 {
+fn read_u64le(bytes : Bytes, offset : Int32) -> Int64 {
   let b0 = bytes[offset].to_int().to_int64()
   let b1 = bytes[offset + 1].to_int().to_int64()
   let b2 = bytes[offset + 2].to_int().to_int64()
@@ -27,13 +27,13 @@ fn read_u64le(bytes : Bytes, offset : Int) -> Int64 {
 
 ///|
 /// Read a little-endian unsigned 16-bit integer from bytes at offset.
-fn read_u16le(bytes : Bytes, offset : Int) -> Int {
+fn read_u16le(bytes : Bytes, offset : Int32) -> Int32 {
   bytes[offset].to_int() | (bytes[offset + 1].to_int() << 8)
 }
 
 ///|
 /// Read a little-endian unsigned 32-bit integer from bytes at offset.
-fn read_u32le(bytes : Bytes, offset : Int) -> Int {
+fn read_u32le(bytes : Bytes, offset : Int32) -> Int32 {
   bytes[offset].to_int() |
   (bytes[offset + 1].to_int() << 8) |
   (bytes[offset + 2].to_int() << 16) |
@@ -42,7 +42,7 @@ fn read_u32le(bytes : Bytes, offset : Int) -> Int {
 
 ///|
 /// Read a little-endian signed 16-bit integer from bytes at offset.
-fn read_i16le(bytes : Bytes, offset : Int) -> Int {
+fn read_i16le(bytes : Bytes, offset : Int32) -> Int32 {
   let v = read_u16le(bytes, offset)
   if v >= 0x8000 {
     v - 0x10000

@@ -1,25 +1,26 @@
 ///|
 /// A Vorbis codebook for Huffman decoding and VQ lookup.
+#derive(Show)
 struct VorbisCodebook {
-  entries : Int
-  dimensions : Int
+  entries : Int32
+  dimensions : Int32
   // Flat decode tree: positive values are internal nodes (left child index),
   // negative values are leaves: -(entry_number + 1)
-  decode_tree : Array[Int]
+  decode_tree : Array[Int32]
   // VQ lookup: multiplicands[entry * dimensions + dim]
   multiplicands : Array[Float]
   min_value : Float
   delta_value : Float
   sequence_p : Bool
-  lookup_type : Int
-} derive(Show)
+  lookup_type : Int32
+}
 
 ///|
 /// Decode a Huffman symbol from the bitstream using the codebook.
 fn codebook_decode(
   book : VorbisCodebook,
   br : BitReader,
-) -> Int raise AudioError {
+) -> Int32 raise AudioError {
   let mut node = 0
   while true {
     if node < 0 || node >= book.decode_tree.length() {
@@ -46,7 +47,7 @@ fn codebook_decode_vector(
   book : VorbisCodebook,
   br : BitReader,
   output : Array[Float],
-  offset : Int,
+  offset : Int32,
 ) -> Unit raise AudioError {
   let entry = codebook_decode(book, br)
   if book.lookup_type == 0 {
@@ -72,7 +73,7 @@ fn parse_codebook(br : BitReader) -> VorbisCodebook raise AudioError {
   let dimensions = read_bits(br, 16)
   let entries = read_bits(br, 24)
   // Read codeword lengths
-  let lengths : Array[Int] = Array::make(entries, 0)
+  let lengths : Array[Int32] = Array::make(entries, 0)
   let ordered = read_bit(br)
   if ordered {
     let mut current_entry = 0
@@ -120,7 +121,7 @@ fn parse_codebook(br : BitReader) -> VorbisCodebook raise AudioError {
     } else {
       entries * dimensions
     }
-    let raw_multiplicands : Array[Int] = []
+    let raw_multiplicands : Array[Int32] = []
     for _ in 0..<lookup_values {
       raw_multiplicands.push(read_bits(br, value_bits))
     }
@@ -147,7 +148,7 @@ fn parse_codebook(br : BitReader) -> VorbisCodebook raise AudioError {
 /// Returns a flat array where:
 /// - Positive values point to the left child index
 /// - Negative values are leaves: -(entry + 1)
-fn build_huffman_tree(entries : Int, lengths : Array[Int]) -> Array[Int] {
+fn build_huffman_tree(entries : Int32, lengths : Array[Int32]) -> Array[Int32] {
   // Find max length
   let mut max_len = 0
   for i in 0..<entries {
@@ -159,13 +160,13 @@ fn build_huffman_tree(entries : Int, lengths : Array[Int]) -> Array[Int] {
     return [-(0 + 1)] // single entry tree
   }
   // Allocate tree nodes
-  let tree : Array[Int] = []
+  let tree : Array[Int32] = []
   // Root node at index 0
   tree.push(0) // placeholder
   tree.push(0) // placeholder for right child
   // Assign canonical Huffman codes
   // Sort entries by length, then by entry number
-  let sorted : Array[(Int, Int)] = [] // (entry, length)
+  let sorted : Array[(Int32, Int32)] = [] // (entry, length)
   for i in 0..<entries {
     if lengths[i] > 0 {
       sorted.push((i, lengths[i]))
@@ -189,7 +190,7 @@ fn build_huffman_tree(entries : Int, lengths : Array[Int]) -> Array[Int] {
 
 ///|
 /// Insert an entry with given code length into the Huffman tree.
-fn insert_into_tree(tree : Array[Int], entry : Int, length : Int) -> Unit {
+fn insert_into_tree(tree : Array[Int32], entry : Int32, length : Int32) -> Unit {
   let mut node = 0
   for depth in 0..<length {
     let is_last = depth == length - 1
@@ -252,7 +253,7 @@ fn insert_into_tree(tree : Array[Int], entry : Int, length : Int) -> Unit {
 
 ///|
 /// Compute lookup1_values: floor(entries^(1/dimensions)).
-fn lookup1_values(entries : Int, dimensions : Int) -> Int {
+fn lookup1_values(entries : Int32, dimensions : Int32) -> Int32 {
   if dimensions == 0 {
     return 0
   }
@@ -277,13 +278,13 @@ fn lookup1_values(entries : Int, dimensions : Int) -> Int {
 ///|
 /// Expand VQ lookup table into per-entry multiplicand vectors.
 fn expand_lookup(
-  lookup_type : Int,
-  entries : Int,
-  dimensions : Int,
+  lookup_type : Int32,
+  entries : Int32,
+  dimensions : Int32,
   min_value : Float,
   delta_value : Float,
   sequence_p : Bool,
-  raw : Array[Int],
+  raw : Array[Int32],
   output : Array[Float],
 ) -> Unit {
   if lookup_type == 1 {

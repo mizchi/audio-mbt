@@ -24,9 +24,9 @@ pub fn decode_wav(Bytes) -> AudioBuffer raise AudioError
 
 pub fn delay_process(DelayState, Float) -> Float
 
-pub fn drift_frames(LatencyMonitor) -> Int
+pub fn drift_frames(LatencyMonitor) -> Int32
 
-pub fn drift_secs(LatencyMonitor, Int) -> Float
+pub fn drift_secs(LatencyMonitor, Int32) -> Float
 
 pub fn duration_secs(AudioBuffer) -> Float
 
@@ -46,41 +46,41 @@ pub fn find_voice(Mixer, VoiceId) -> Voice?
 
 pub fn flush_commands(CommandQueue, Mixer) -> Unit
 
-pub fn frame_count(AudioBuffer) -> Int
+pub fn frame_count(AudioBuffer) -> Int32
 
 pub fn get_audio_backend_hooks() -> AudioBackendHooks
 
-pub fn get_sample(AudioBuffer, Int, Int) -> Float
+pub fn get_sample(AudioBuffer, Int32, Int32) -> Float
 
-pub fn highpass_coefficients(Float, Int, q? : Float) -> BiquadState
+pub fn highpass_coefficients(Float, Int32, q? : Float) -> BiquadState
 
-pub fn lowpass_coefficients(Float, Int, q? : Float) -> BiquadState
+pub fn lowpass_coefficients(Float, Int32, q? : Float) -> BiquadState
 
-pub fn new_asset_cache(Int, Int) -> AssetCache
+pub fn new_asset_cache(Int32, Int32) -> AssetCache
 
-pub fn new_audio_buffer(Int, Int, Int) -> AudioBuffer
+pub fn new_audio_buffer(Int32, Int32, Int32) -> AudioBuffer
 
-pub fn new_audio_runtime(Int, Int) -> AudioRuntime
+pub fn new_audio_runtime(Int32, Int32) -> AudioRuntime
 
 pub fn new_command_queue() -> CommandQueue
 
-pub fn new_delay(Float, Int, feedback? : Float, mix? : Float) -> DelayState
+pub fn new_delay(Float, Int32, feedback? : Float, mix? : Float) -> DelayState
 
-pub fn new_envelope(EnvelopeConfig, Int) -> Envelope
+pub fn new_envelope(EnvelopeConfig, Int32) -> Envelope
 
 pub fn new_latency_monitor() -> LatencyMonitor
 
-pub fn new_mixer(Int, resample_quality? : ResampleQuality) -> Mixer
+pub fn new_mixer(Int32, resample_quality? : ResampleQuality) -> Mixer
 
-pub fn new_ring_buffer(Int, Int) -> RingBuffer
+pub fn new_ring_buffer(Int32, Int32) -> RingBuffer
 
-pub fn new_streaming_source(PullCallback, Int, Int, buffer_frames? : Int) -> StreamingSource
+pub fn new_streaming_source(PullCallback, Int32, Int32, buffer_frames? : Int32) -> StreamingSource
 
 pub fn new_voice(Mixer, AudioSource, gain? : Float, pan? : Float, looping? : Bool, envelope? : Envelope?) -> Voice
 
 pub fn new_voice_from_buffer(Mixer, AudioBuffer, gain? : Float, pan? : Float, looping? : Bool, envelope? : Envelope?) -> Voice
 
-pub fn new_voice_with_loop(Mixer, AudioSource, Int, Int, gain? : Float, pan? : Float, looping? : Bool) -> Voice
+pub fn new_voice_with_loop(Mixer, AudioSource, Int32, Int32, gain? : Float, pan? : Float, looping? : Bool) -> Voice
 
 pub fn pan_gains(Float) -> (Float, Float)
 
@@ -88,9 +88,9 @@ pub fn pause_voice(Mixer, VoiceId) -> Bool
 
 pub fn play_sound(AudioRuntime, AudioBuffer, gain? : Float, pan? : Float, looping? : Bool) -> VoiceId
 
-pub fn queue_length(CommandQueue) -> Int
+pub fn queue_length(CommandQueue) -> Int32
 
-pub fn read_source_sample(AudioSource, Int, Int) -> Float
+pub fn read_source_sample(AudioSource, Int32, Int32) -> Float
 
 pub fn reset_audio_backend_hooks() -> Unit
 
@@ -98,41 +98,41 @@ pub fn reset_latency_monitor(LatencyMonitor) -> Unit
 
 pub fn resume_voice(Mixer, VoiceId) -> Bool
 
-pub fn ring_available(RingBuffer) -> Int
+pub fn ring_available(RingBuffer) -> Int32
 
-pub fn ring_consume(RingBuffer, Int) -> Unit
+pub fn ring_consume(RingBuffer, Int32) -> Unit
 
-pub fn ring_free(RingBuffer) -> Int
+pub fn ring_free(RingBuffer) -> Int32
 
-pub fn ring_peek(RingBuffer, Int, Int) -> Float
+pub fn ring_peek(RingBuffer, Int32, Int32) -> Float
 
 pub fn ring_reset(RingBuffer) -> Unit
 
-pub fn ring_write(RingBuffer, FixedArray[Float], Int) -> Int
+pub fn ring_write(RingBuffer, FixedArray[Float], Int32) -> Int32
 
-pub fn seek_voice(Mixer, VoiceId, Int) -> Bool
+pub fn seek_voice(Mixer, VoiceId, Int32) -> Bool
 
 pub fn set_audio_backend_hooks(AudioBackendHooks) -> Unit
 
-pub fn set_sample(AudioBuffer, Int, Int, Float) -> Unit
+pub fn set_sample(AudioBuffer, Int32, Int32, Float) -> Unit
 
-pub fn source_channels(AudioSource) -> Int
+pub fn source_channels(AudioSource) -> Int32
 
-pub fn source_frame_count(AudioSource) -> Int
+pub fn source_frame_count(AudioSource) -> Int32
 
-pub fn source_sample_rate(AudioSource) -> Int
+pub fn source_sample_rate(AudioSource) -> Int32
 
 pub fn stop_voice(Mixer, VoiceId) -> Bool
 
-pub fn streaming_available(StreamingSource) -> Int
+pub fn streaming_available(StreamingSource) -> Int32
 
-pub fn streaming_fill(StreamingSource, Int) -> Unit
+pub fn streaming_fill(StreamingSource, Int32) -> Unit
 
-pub fn tick(Mixer, Int, FixedArray[Float]) -> Unit
+pub fn tick(Mixer, Int32, FixedArray[Float]) -> Unit
 
-pub fn underrun_count(LatencyMonitor) -> Int
+pub fn underrun_count(LatencyMonitor) -> Int32
 
-pub fn update_latency(LatencyMonitor, Int, Int) -> Unit
+pub fn update_latency(LatencyMonitor, Int32, Int32) -> Unit
 
 pub fn voice_position(Mixer, VoiceId) -> Float?
 
@@ -146,60 +146,60 @@ pub suberror AudioError {
 pub impl Show for AudioError
 
 // Types and methods
+#derive(Show)
 pub(all) struct AssetCache {
   entries : Map[String, CacheEntry]
-  mut total_bytes : Int
-  max_bytes : Int
-  max_entries : Int
-  mut access_counter : Int
+  mut total_bytes : Int32
+  max_bytes : Int32
+  max_entries : Int32
+  mut access_counter : Int32
 }
-pub impl Show for AssetCache
 
 pub(all) struct AudioBackendHooks {
-  initialize : (Int, Int) -> Unit
-  write : (FixedArray[Float], Int) -> Unit
+  initialize : (Int32, Int32) -> Unit
+  write : (FixedArray[Float], Int32) -> Unit
   suspend : () -> Unit
   resume_playback : () -> Unit
   close : () -> Unit
-  report_consumed : () -> Int
+  report_consumed : () -> Int32
 }
 
+#derive(Eq, Show)
 pub(all) struct AudioBuffer {
-  channels : Int
-  sample_rate : Int
+  channels : Int32
+  sample_rate : Int32
   data : FixedArray[Float]
 }
-pub impl Eq for AudioBuffer
-pub impl Show for AudioBuffer
 
+#derive(Show)
 pub(all) enum AudioCommand {
   PlaySource(AudioSource, Float, Float, Bool)
   PauseVoice(VoiceId)
   ResumeVoice(VoiceId)
   StopVoice(VoiceId)
-  SeekVoice(VoiceId, Int)
+  SeekVoice(VoiceId, Int32)
   SetVoiceGain(VoiceId, Float)
   SetVoicePan(VoiceId, Float)
   SetMasterGain(Float)
 }
-pub impl Show for AudioCommand
 
 pub(all) struct AudioRuntime {
   mixer : Mixer
   output_buffer : FixedArray[Float]
-  frames_per_tick : Int
-  mut tick_count : Int
+  frames_per_tick : Int32
+  mut tick_count : Int32
   mut initialized : Bool
   command_queue : CommandQueue
   latency_monitor : LatencyMonitor
 }
 
+#derive(Show)
 pub(all) enum AudioSource {
   Buffer(AudioBuffer)
   Stream(StreamingSource)
 }
-pub impl Show for AudioSource
 
+#derive(Show)
 pub(all) struct BiquadState {
   b0 : Float
   b1 : Float
@@ -209,67 +209,65 @@ pub(all) struct BiquadState {
   mut z1 : Float
   mut z2 : Float
 }
-pub impl Show for BiquadState
 
+#derive(Show)
 type BitReader
-pub impl Show for BitReader
 
+#derive(Show)
 pub(all) struct CacheEntry {
   buffer : AudioBuffer
   policy : CachePolicy
-  byte_size : Int
-  mut last_access : Int
+  byte_size : Int32
+  mut last_access : Int32
 }
-pub impl Show for CacheEntry
 
+#derive(Eq, Show)
 pub(all) enum CachePolicy {
   AlwaysCache
   Normal
   StreamPrefer
 }
-pub impl Eq for CachePolicy
-pub impl Show for CachePolicy
 
 pub(all) struct CommandQueue {
   mut commands : Array[AudioCommand]
   mut pending_ids : Array[VoiceId]
 }
 
+#derive(Show)
 pub(all) struct DelayState {
   buffer : FixedArray[Float]
-  mut write_pos : Int
-  delay_samples : Int
+  mut write_pos : Int32
+  delay_samples : Int32
   feedback : Float
   mix : Float
 }
-pub impl Show for DelayState
 
+#derive(Show)
 pub(all) enum EffectNode {
   Lowpass(BiquadState)
   Highpass(BiquadState)
   Delay(DelayState)
 }
-pub impl Show for EffectNode
 
+#derive(Show)
 pub(all) struct Envelope {
   config : EnvelopeConfig
-  sample_rate : Int
+  sample_rate : Int32
   mut phase : EnvelopePhase
   mut level : Float
-  mut phase_position : Int
+  mut phase_position : Int32
   mut release_start_level : Float
 }
-pub impl Show for Envelope
 
+#derive(Eq, Show)
 pub(all) struct EnvelopeConfig {
   attack : Float
   decay : Float
   sustain : Float
   release_time : Float
 }
-pub impl Eq for EnvelopeConfig
-pub impl Show for EnvelopeConfig
 
+#derive(Eq, Show)
 pub(all) enum EnvelopePhase {
   Attack
   Decay
@@ -277,65 +275,61 @@ pub(all) enum EnvelopePhase {
   Release
   Done
 }
-pub impl Eq for EnvelopePhase
-pub impl Show for EnvelopePhase
 
 pub(all) struct LatencyMonitor {
-  mut frames_written : Int
-  mut ticks_elapsed : Int
-  mut drift_frames_val : Int
-  mut underrun_count : Int
-  mut max_drift : Int
+  mut frames_written : Int32
+  mut ticks_elapsed : Int32
+  mut drift_frames_val : Int32
+  mut underrun_count : Int32
+  mut max_drift : Int32
 }
 
 pub(all) struct Mixer {
   mut voices : Array[Voice]
   mut master_gain : Float
-  channels : Int
-  sample_rate : Int
+  channels : Int32
+  sample_rate : Int32
   resample_quality : ResampleQuality
-  mut next_voice_id : Int
+  mut next_voice_id : Int32
 }
 
+#derive(Show)
 type OggDemuxer
-pub impl Show for OggDemuxer
 
+#derive(Show)
 type OggPage
-pub impl Show for OggPage
 
-pub(all) struct PullCallback((FixedArray[Float], Int) -> Int)
-#deprecated
-pub fn PullCallback::inner(Self) -> (FixedArray[Float], Int) -> Int
+pub(all) struct PullCallback((FixedArray[Float], Int32) -> Int32)
 pub impl Show for PullCallback
 
+#derive(Eq, Show)
 pub(all) enum ResampleQuality {
   Nearest
   Linear
   Cubic
 }
-pub impl Eq for ResampleQuality
-pub impl Show for ResampleQuality
 
+#derive(Show)
 pub(all) struct RingBuffer {
   data : FixedArray[Float]
-  capacity : Int
-  channels : Int
-  mut write_pos : Int
-  mut read_pos : Int
-  mut frames_available : Int
+  capacity : Int32
+  channels : Int32
+  mut write_pos : Int32
+  mut read_pos : Int32
+  mut frames_available : Int32
 }
-pub impl Show for RingBuffer
 
 pub(all) struct StreamingSource {
   ring : RingBuffer
   pull : PullCallback
-  channels : Int
-  sample_rate : Int
+  channels : Int32
+  sample_rate : Int32
   mut ended : Bool
-  mut total_pulled : Int
+  mut total_pulled : Int32
 }
 pub impl Show for StreamingSource
 
+#derive(Show)
 pub(all) struct Voice {
   id : VoiceId
   source : AudioSource
@@ -344,49 +338,41 @@ pub(all) struct Voice {
   mut pan : Float
   mut state : VoiceState
   looping : Bool
-  sample_rate : Int
-  loop_start : Int
-  loop_end : Int
+  sample_rate : Int32
+  loop_start : Int32
+  loop_end : Int32
   envelope : Envelope?
   effects : Array[EffectNode]
 }
-pub impl Show for Voice
 
-pub(all) struct VoiceId(Int)
-#deprecated
-pub fn VoiceId::inner(Self) -> Int
-pub impl Compare for VoiceId
-pub impl Eq for VoiceId
-pub impl Hash for VoiceId
-pub impl Show for VoiceId
+#derive(Compare, Eq, Hash, Show)
+pub(all) struct VoiceId(Int32)
 
+#derive(Eq, Show)
 pub(all) enum VoiceState {
   Playing
   Paused
   Stopped
 }
-pub impl Eq for VoiceState
-pub impl Show for VoiceState
 
+#derive(Show)
 type VorbisCodebook
-pub impl Show for VorbisCodebook
 
+#derive(Show)
 type VorbisFloorConfig
-pub impl Show for VorbisFloorConfig
 
+#derive(Show)
 type VorbisInfo
-pub impl Show for VorbisInfo
 
+#derive(Show)
 type VorbisMapping
-pub impl Show for VorbisMapping
 
+#derive(Show)
 type VorbisMode
-pub impl Show for VorbisMode
 
+#derive(Show)
 type VorbisResidueConfig
-pub impl Show for VorbisResidueConfig
 
 // Type aliases
 
 // Traits
-

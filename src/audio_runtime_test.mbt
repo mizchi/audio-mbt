@@ -31,14 +31,11 @@ test "audio_tick calls backend hooks" {
   inspect(rt.tick_count, content="1")
   inspect(rt.initialized, content="true")
   // Should have called initialize then write
-  inspect(call_log, content="[\"init(44100,2)\", \"write(735)\"]")
+  assert_eq(call_log, ["init(44100,2)", "write(735)"])
   // Second tick should not re-initialize
   @audio.audio_tick(rt)
   inspect(rt.tick_count, content="2")
-  inspect(
-    call_log,
-    content="[\"init(44100,2)\", \"write(735)\", \"write(735)\"]",
-  )
+  assert_eq(call_log, ["init(44100,2)", "write(735)", "write(735)"])
   @audio.reset_audio_backend_hooks()
 }
 

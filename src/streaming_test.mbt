@@ -4,8 +4,8 @@ test "streaming_fill from callback" {
   let counter = Ref::new(0)
   let pull = @audio.PullCallback(fn(
     buf : FixedArray[Float],
-    frames : Int,
-  ) -> Int {
+    frames : Int32,
+  ) -> Int32 {
     for i in 0..<frames {
       buf[i] = Float::from_int(counter.val + i) * 0.1
     }
@@ -38,8 +38,8 @@ test "streaming_fill ended flag" {
   let calls = Ref::new(0)
   let pull = @audio.PullCallback(fn(
     _buf : FixedArray[Float],
-    _frames : Int,
-  ) -> Int {
+    _frames : Int32,
+  ) -> Int32 {
     calls.val = calls.val + 1
     if calls.val <= 1 {
       // First call: provide 2 frames
@@ -60,8 +60,8 @@ test "streaming source in mixer" {
   // Create a streaming source that provides known samples
   let pull = @audio.PullCallback(fn(
     buf : FixedArray[Float],
-    frames : Int,
-  ) -> Int {
+    frames : Int32,
+  ) -> Int32 {
     for i in 0..<frames {
       buf[i] = 1.0
     }
