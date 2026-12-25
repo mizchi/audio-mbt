@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "mizchi/audio"
 
 // Values
@@ -208,6 +208,7 @@ pub(all) struct BiquadState {
   a2 : Float
   mut z1 : Float
   mut z2 : Float
+  mut right : BiquadState?
 }
 
 #derive(Show)
@@ -240,6 +241,7 @@ pub(all) struct DelayState {
   delay_samples : Int32
   feedback : Float
   mix : Float
+  mut right : DelayState?
 }
 
 #derive(Show)
@@ -333,7 +335,7 @@ pub impl Show for StreamingSource
 pub(all) struct Voice {
   id : VoiceId
   source : AudioSource
-  mut position : Float
+  mut position : Double
   mut gain : Float
   mut pan : Float
   mut state : VoiceState

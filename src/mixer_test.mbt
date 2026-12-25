@@ -147,3 +147,47 @@ test "collect_stopped" {
   @audio.collect_stopped(mixer)
   inspect(mixer.voices.length(), content="0")
 }
+
+///|
+/// How far a voice moves in the source while one second is mixed at
+/// `mixer_rate`, starting at `from`.
+fn frames_per_second(
+  source_rate : Int32,
+  mixer_rate : Int32,
+  from : Int32,
+) -> Double {
+  let mixer = @audio.new_mixer(mixer_rate)
+  // Past the end of the buffer the last sample repeats up to the end of the
+  // loop, so a voice can be hours in without hours of samples.
+  let voice = @audio.new_voice_with_loop(
+    mixer,
+    @audio.AudioSource::Buffer(@audio.new_audio_buffer(1, source_rate, 4)),
+    0,
+    1000000000,
+  )
+  let id = @audio.add_voice(mixer, voice)
+  assert_true(@audio.seek_voice(mixer, id, from)) catch {
+    _ => return -1.0
+  }
+  let start = voice.position
+  @audio.tick(mixer, mixer_rate, make_float_buf(mixer_rate * 2))
+  voice.position - start
+}
+
+///|
+test "resampled voices keep their speed however long they play" {
+  // The start, 10 seconds, 30 seconds, one minute and one hour in.
+  for from in [0, 441000, 1323000, 2646000, 158760000] {
+    let moved = frames_per_second(44100, 48000, from)
+    assert_true(
+      (moved - 44100.0).abs() < 0.001,
+      msg="moved \{moved} frames from \{from}",
+    )
+  }
+}
+
+///|
+test "voices at the rate of the mixer do not get stuck" {
+  // 2^24 frames, a little over 6 minutes. Adding 1 does nothing there in Float.
+  inspect(frames_per_second(44100, 44100, 16777216), content="44100")
+}

@@ -28,6 +28,7 @@ pub fn lowpass_coefficients(
     a2: a2 / a0,
     z1: 0.0,
     z2: 0.0,
+    right: None,
   }
 }
 
@@ -62,6 +63,7 @@ pub fn highpass_coefficients(
     a2: a2 / a0,
     z1: 0.0,
     z2: 0.0,
+    right: None,
   }
 }
 
@@ -92,6 +94,7 @@ pub fn new_delay(
     delay_samples: buf_size,
     feedback,
     mix,
+    right: None,
   }
 }
 
@@ -107,7 +110,8 @@ pub fn delay_process(state : DelayState, input : Float) -> Float {
 }
 
 ///|
-/// Process one sample through an effect node.
+/// Process one sample through an effect node. A node keeps the history of one
+/// signal; the mixer runs the right channel of stereo sources separately.
 pub fn effect_process(node : EffectNode, sample : Float) -> Float {
   match node {
     Lowpass(state) => biquad_process(state, sample)
@@ -125,6 +129,52 @@ pub fn effects_chain_process(
   let mut result = sample
   for effect in effects {
     result = effect_process(effect, result)
+  }
+  result
+}
+
+///|
+fn BiquadState::right_channel(self : BiquadState) -> BiquadState {
+  match self.right {
+    Some(right) => right
+    None => {
+      let right = { ..self, z1: 0.0, z2: 0.0, right: None, }
+      self.right = Some(right)
+      right
+    }
+  }
+}
+
+///|
+fn DelayState::right_channel(self : DelayState) -> DelayState {
+  match self.right {
+    Some(right) => right
+    None => {
+      let right = {
+        ..self,
+        buffer: FixedArray::make(self.delay_samples, (0.0 : Float)),
+        write_pos: 0,
+        right: None,
+      }
+      self.right = Some(right)
+      right
+    }
+  }
+}
+
+///|
+/// Process one sample of the right channel through an entire effects chain.
+fn effects_chain_process_right(
+  effects : Array[EffectNode],
+  sample : Float,
+) -> Float {
+  let mut result = sample
+  for effect in effects {
+    result = match effect {
+      Lowpass(state) | Highpass(state) =>
+        biquad_process(state.right_channel(), result)
+      Delay(state) => delay_process(state.right_channel(), result)
+    }
   }
   result
 }

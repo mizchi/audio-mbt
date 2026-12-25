@@ -99,15 +99,16 @@ pub fn tick(mixer : Mixer, frames : Int32, output : FixedArray[Float]) -> Unit {
     let voice_gain = voice.gain
     let ratio = resample_ratio(voice.sample_rate, mixer.sample_rate)
     for f in 0..<frames {
-      let int_pos = voice.position.to_int()
+      let mut frame = voice.position.to_int()
       let end_frame = if voice.loop_end > 0 {
         voice.loop_end
       } else {
         src_frames
       }
-      if int_pos >= end_frame {
+      if frame >= end_frame {
         if voice.looping {
-          voice.position = Float::from_int(voice.loop_start)
+          frame = voice.loop_start
+          voice.position = frame.to_double()
         } else {
           voice.state = VoiceState::Stopped
           break
@@ -125,28 +126,31 @@ pub fn tick(mixer : Mixer, frames : Int32, output : FixedArray[Float]) -> Unit {
         None => 1.0
       }
       let combined_gain = voice_gain * env_gain
+      let frac = Float::from_double(voice.position - frame.to_double())
       let raw_l = resample_frame(
         mixer.resample_quality,
         src,
-        voice.position,
+        frame,
+        frac,
         0,
         src_frames,
       )
       let proc_l = effects_chain_process(voice.effects, raw_l)
       let sample_l = proc_l * combined_gain * pan_l
-      let sample_r = if src_channels >= 2 {
-        resample_frame(
+      let proc_r = if src_channels >= 2 {
+        let raw_r = resample_frame(
           mixer.resample_quality,
           src,
-          voice.position,
+          frame,
+          frac,
           1,
           src_frames,
-        ) *
-        combined_gain *
-        pan_r
+        )
+        effects_chain_process_right(voice.effects, raw_r)
       } else {
-        proc_l * combined_gain * pan_r
+        proc_l
       }
+      let sample_r = proc_r * combined_gain * pan_r
       let out_idx = f * 2
       output[out_idx] = output[out_idx] + sample_l
       output[out_idx + 1] = output[out_idx + 1] + sample_r
