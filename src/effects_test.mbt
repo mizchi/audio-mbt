@@ -129,3 +129,67 @@ test "effect_process dispatches correctly" {
   }
   assert_true(last > 0.9)
 }
+
+///|
+/// Mix `data` with the effects made by `effects`, in blocks as a game would.
+fn mix_with_effects(
+  channels : Int32,
+  data : FixedArray[Float],
+  effects : Array[@audio.EffectNode],
+) -> FixedArray[Float] {
+  let buffer = @audio.AudioBuffer::{ channels, sample_rate: 44100, data, }
+  let mixer = @audio.new_mixer(44100)
+  let voice = @audio.new_voice_from_buffer(mixer, buffer, pan=0.3)
+  voice.effects.append(effects)
+  let _ = @audio.add_voice(mixer, voice)
+  let frames = data.length() / channels
+  let mixed : FixedArray[Float] = FixedArray::make(frames * 2, 0.0)
+  let block : FixedArray[Float] = FixedArray::make(128, 0.0)
+  for at = 0; at < frames; at = at + 64 {
+    @audio.tick(mixer, 64, block)
+    for i in 0..<128 {
+      mixed[at * 2 + i] = block[i]
+    }
+  }
+  mixed
+}
+
+///|
+test "effects apply to both channels of stereo sounds" {
+  let frames = 512
+  let left : FixedArray[Float] = FixedArray::makei(frames, i => {
+    Float::from_int(i * 7919 % 201 - 100) / 100.0
+  })
+  let right : FixedArray[Float] = FixedArray::makei(frames, i => {
+    Float::from_int(i * 104729 % 401 - 200) / 200.0
+  })
+  let both : FixedArray[Float] = FixedArray::makei(frames * 2, i => {
+    if i % 2 == 0 {
+      left[i / 2]
+    } else {
+      right[i / 2]
+    }
+  })
+  let chains : Array[() -> Array[@audio.EffectNode]] = [
+    () => [@audio.Lowpass(@audio.lowpass_coefficients(800.0, 44100))],
+    () => [@audio.Highpass(@audio.highpass_coefficients(3000.0, 44100))],
+    () => [@audio.Delay(@audio.new_delay(2.0, 44100, feedback=0.4, mix=0.6))],
+    () => {
+      [
+        @audio.Lowpass(@audio.lowpass_coefficients(2000.0, 44100)),
+        @audio.Delay(@audio.new_delay(1.0, 44100)),
+      ]
+    },
+  ]
+  for chain in chains {
+    let stereo = mix_with_effects(2, both, chain())
+    // Each side sounds like a mono voice with the samples of that side, so
+    // neither is skipped and neither leaks into the other.
+    let only_left = mix_with_effects(1, left, chain())
+    let only_right = mix_with_effects(1, right, chain())
+    for i in 0..<frames {
+      assert_eq(stereo[i * 2], only_left[i * 2])
+      assert_eq(stereo[i * 2 + 1], only_right[i * 2 + 1])
+    }
+  }
+}

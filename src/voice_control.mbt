@@ -56,7 +56,7 @@ pub fn stop_voice(mixer : Mixer, id : VoiceId) -> Bool {
 pub fn seek_voice(mixer : Mixer, id : VoiceId, frame : Int32) -> Bool {
   match find_voice(mixer, id) {
     Some(voice) => {
-      voice.position = Float::from_int(frame)
+      voice.position = frame.to_double()
       true
     }
     None => false
@@ -64,10 +64,11 @@ pub fn seek_voice(mixer : Mixer, id : VoiceId, frame : Int32) -> Bool {
 }
 
 ///|
-/// Get the current position of a voice in frames.
+/// Get the current position of a voice in frames of its source, rounded to a
+/// Float. `Voice.position` has it exactly.
 pub fn voice_position(mixer : Mixer, id : VoiceId) -> Float? {
   match find_voice(mixer, id) {
-    Some(voice) => Some(voice.position)
+    Some(voice) => Some(Float::from_double(voice.position))
     None => None
   }
 }

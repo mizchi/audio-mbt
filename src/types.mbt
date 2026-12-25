@@ -75,7 +75,9 @@ pub(all) enum VoiceState {
 pub(all) struct Voice {
   id : VoiceId
   source : AudioSource
-  mut position : Float
+  /// Frames of the source. A Float would lose the fraction within seconds, and
+  /// with it the speed.
+  mut position : Double
   mut gain : Float
   mut pan : Float
   mut state : VoiceState
@@ -141,7 +143,7 @@ pub(all) struct Envelope {
 }
 
 ///|
-/// Biquad filter state (Direct Form II Transposed).
+/// Biquad filter state (Direct Form II Transposed) of one channel.
 #derive(Show)
 pub(all) struct BiquadState {
   b0 : Float
@@ -151,10 +153,12 @@ pub(all) struct BiquadState {
   a2 : Float
   mut z1 : Float
   mut z2 : Float
+  /// The same filter for the right channel, made once a stereo source needs it.
+  mut right : BiquadState?
 }
 
 ///|
-/// Delay effect state.
+/// Delay effect state of one channel.
 #derive(Show)
 pub(all) struct DelayState {
   buffer : FixedArray[Float]
@@ -162,6 +166,8 @@ pub(all) struct DelayState {
   delay_samples : Int32
   feedback : Float
   mix : Float
+  /// The same delay for the right channel, made once a stereo source needs it.
+  mut right : DelayState?
 }
 
 ///|
