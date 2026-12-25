@@ -20,11 +20,11 @@ test "pause voice stops position advance" {
   assert_true(pos_before is Some(_))
   // Pause
   assert_true(@audio.pause_voice(mixer, id))
-  inspect(@audio.voice_state(mixer, id), content="Some(Paused)")
+  assert_eq(@audio.voice_state(mixer, id), Some(@audio.Paused))
   // Tick again - position should not change
   @audio.tick(mixer, 4, output)
   let pos_after = @audio.voice_position(mixer, id)
-  inspect(pos_before, content=pos_after.to_string())
+  assert_eq(pos_after, pos_before)
 }
 
 ///|
@@ -36,7 +36,7 @@ test "resume voice resumes playback" {
   let pos_paused = @audio.voice_position(mixer, id)
   // Resume
   assert_true(@audio.resume_voice(mixer, id))
-  inspect(@audio.voice_state(mixer, id), content="Some(Playing)")
+  assert_eq(@audio.voice_state(mixer, id), Some(@audio.Playing))
   // Tick - position should advance
   @audio.tick(mixer, 4, output)
   let pos_after = @audio.voice_position(mixer, id)
@@ -50,7 +50,7 @@ test "resume voice resumes playback" {
 test "stop voice -> Stopped" {
   let (mixer, id) = make_test_mixer_and_voice()
   assert_true(@audio.stop_voice(mixer, id))
-  inspect(@audio.voice_state(mixer, id), content="Some(Stopped)")
+  assert_eq(@audio.voice_state(mixer, id), Some(@audio.Stopped))
   @audio.collect_stopped(mixer)
   inspect(mixer.voices.length(), content="0")
 }

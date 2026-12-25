@@ -42,7 +42,7 @@ fn default_hooks() -> AudioBackendHooks {
 }
 
 ///|
-let audio_backend_hooks : Ref[AudioBackendHooks] = Ref::new(default_hooks())
+let audio_backend_hooks : Ref[AudioBackendHooks] = Ref(default_hooks())
 
 ///|
 /// Set the audio backend hooks.

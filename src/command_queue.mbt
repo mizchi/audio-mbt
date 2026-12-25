@@ -1,6 +1,6 @@
 ///|
 /// Commands for controlling the audio mixer from any thread.
-#derive(Show)
+#derive(Debug)
 pub(all) enum AudioCommand {
   PlaySource(AudioSource, Float, Float, Bool) // source, gain, pan, looping
   PauseVoice(VoiceId)

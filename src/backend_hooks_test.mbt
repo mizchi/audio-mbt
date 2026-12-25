@@ -41,7 +41,7 @@ test "set_audio_backend_hooks injects custom hook" {
 
 ///|
 test "reset_audio_backend_hooks restores defaults" {
-  let called = Ref::new(false)
+  let called = Ref(false)
   let hooks = @audio.AudioBackendHooks::{
     initialize: fn(_sr, _ch) { called.val = true },
     write: fn(_buf, _frames) { () },

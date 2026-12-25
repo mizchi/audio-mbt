@@ -41,7 +41,7 @@ test "audio_tick calls backend hooks" {
 
 ///|
 test "play_sound and audio_tick integration" {
-  let write_count = Ref::new(0)
+  let write_count = Ref(0)
   let hooks = @audio.AudioBackendHooks::{
     initialize: fn(_sr, _ch) { () },
     write: fn(_buf, _frames) { write_count.val = write_count.val + 1 },

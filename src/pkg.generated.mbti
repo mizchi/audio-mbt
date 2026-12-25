@@ -1,6 +1,10 @@
 // Generated file, DON'T EDIT IT
 package "mizchi/audio"
 
+import {
+  "moonbitlang/core/debug",
+}
+
 // Values
 pub fn add_voice(Mixer, Voice) -> VoiceId
 
@@ -146,7 +150,7 @@ pub suberror AudioError {
 pub impl Show for AudioError
 
 // Types and methods
-#derive(Show)
+#derive(@debug.Debug)
 pub(all) struct AssetCache {
   entries : Map[String, CacheEntry]
   mut total_bytes : Int32
@@ -154,6 +158,7 @@ pub(all) struct AssetCache {
   max_entries : Int32
   mut access_counter : Int32
 }
+pub impl Show for AssetCache
 
 pub(all) struct AudioBackendHooks {
   initialize : (Int32, Int32) -> Unit
@@ -164,14 +169,15 @@ pub(all) struct AudioBackendHooks {
   report_consumed : () -> Int32
 }
 
-#derive(Eq, Show)
+#derive(Eq, @debug.Debug)
 pub(all) struct AudioBuffer {
   channels : Int32
   sample_rate : Int32
   data : FixedArray[Float]
 }
+pub impl Show for AudioBuffer
 
-#derive(Show)
+#derive(@debug.Debug)
 pub(all) enum AudioCommand {
   PlaySource(AudioSource, Float, Float, Bool)
   PauseVoice(VoiceId)
@@ -182,6 +188,7 @@ pub(all) enum AudioCommand {
   SetVoicePan(VoiceId, Float)
   SetMasterGain(Float)
 }
+pub impl Show for AudioCommand
 
 pub(all) struct AudioRuntime {
   mixer : Mixer
@@ -193,13 +200,14 @@ pub(all) struct AudioRuntime {
   latency_monitor : LatencyMonitor
 }
 
-#derive(Show)
+#derive(@debug.Debug)
 pub(all) enum AudioSource {
   Buffer(AudioBuffer)
   Stream(StreamingSource)
 }
+pub impl Show for AudioSource
 
-#derive(Show)
+#derive(@debug.Debug)
 pub(all) struct BiquadState {
   b0 : Float
   b1 : Float
@@ -210,31 +218,35 @@ pub(all) struct BiquadState {
   mut z2 : Float
   mut right : BiquadState?
 }
+pub impl Show for BiquadState
 
-#derive(Show)
+#derive(@debug.Debug)
 type BitReader
+pub impl Show for BitReader
 
-#derive(Show)
+#derive(@debug.Debug)
 pub(all) struct CacheEntry {
   buffer : AudioBuffer
   policy : CachePolicy
   byte_size : Int32
   mut last_access : Int32
 }
+pub impl Show for CacheEntry
 
-#derive(Eq, Show)
+#derive(Eq, @debug.Debug)
 pub(all) enum CachePolicy {
   AlwaysCache
   Normal
   StreamPrefer
 }
+pub impl Show for CachePolicy
 
 pub(all) struct CommandQueue {
   mut commands : Array[AudioCommand]
   mut pending_ids : Array[VoiceId]
 }
 
-#derive(Show)
+#derive(@debug.Debug)
 pub(all) struct DelayState {
   buffer : FixedArray[Float]
   mut write_pos : Int32
@@ -243,15 +255,17 @@ pub(all) struct DelayState {
   mix : Float
   mut right : DelayState?
 }
+pub impl Show for DelayState
 
-#derive(Show)
+#derive(@debug.Debug)
 pub(all) enum EffectNode {
   Lowpass(BiquadState)
   Highpass(BiquadState)
   Delay(DelayState)
 }
+pub impl Show for EffectNode
 
-#derive(Show)
+#derive(@debug.Debug)
 pub(all) struct Envelope {
   config : EnvelopeConfig
   sample_rate : Int32
@@ -260,16 +274,18 @@ pub(all) struct Envelope {
   mut phase_position : Int32
   mut release_start_level : Float
 }
+pub impl Show for Envelope
 
-#derive(Eq, Show)
+#derive(Eq, @debug.Debug)
 pub(all) struct EnvelopeConfig {
   attack : Float
   decay : Float
   sustain : Float
   release_time : Float
 }
+pub impl Show for EnvelopeConfig
 
-#derive(Eq, Show)
+#derive(Eq, @debug.Debug)
 pub(all) enum EnvelopePhase {
   Attack
   Decay
@@ -277,6 +293,7 @@ pub(all) enum EnvelopePhase {
   Release
   Done
 }
+pub impl Show for EnvelopePhase
 
 pub(all) struct LatencyMonitor {
   mut frames_written : Int32
@@ -295,23 +312,27 @@ pub(all) struct Mixer {
   mut next_voice_id : Int32
 }
 
-#derive(Show)
+#derive(@debug.Debug)
 type OggDemuxer
+pub impl Show for OggDemuxer
 
-#derive(Show)
+#derive(@debug.Debug)
 type OggPage
+pub impl Show for OggPage
 
+#derive(@debug.Debug)
 pub(all) struct PullCallback((FixedArray[Float], Int32) -> Int32)
 pub impl Show for PullCallback
 
-#derive(Eq, Show)
+#derive(Eq, @debug.Debug)
 pub(all) enum ResampleQuality {
   Nearest
   Linear
   Cubic
 }
+pub impl Show for ResampleQuality
 
-#derive(Show)
+#derive(@debug.Debug)
 pub(all) struct RingBuffer {
   data : FixedArray[Float]
   capacity : Int32
@@ -320,7 +341,9 @@ pub(all) struct RingBuffer {
   mut read_pos : Int32
   mut frames_available : Int32
 }
+pub impl Show for RingBuffer
 
+#derive(@debug.Debug)
 pub(all) struct StreamingSource {
   ring : RingBuffer
   pull : PullCallback
@@ -331,7 +354,7 @@ pub(all) struct StreamingSource {
 }
 pub impl Show for StreamingSource
 
-#derive(Show)
+#derive(@debug.Debug)
 pub(all) struct Voice {
   id : VoiceId
   source : AudioSource
@@ -346,34 +369,43 @@ pub(all) struct Voice {
   envelope : Envelope?
   effects : Array[EffectNode]
 }
+pub impl Show for Voice
 
-#derive(Compare, Eq, Hash, Show)
+#derive(Compare, Eq, Hash, @debug.Debug)
 pub(all) struct VoiceId(Int32)
+pub impl Show for VoiceId
 
-#derive(Eq, Show)
+#derive(Eq, @debug.Debug)
 pub(all) enum VoiceState {
   Playing
   Paused
   Stopped
 }
+pub impl Show for VoiceState
 
-#derive(Show)
+#derive(@debug.Debug)
 type VorbisCodebook
+pub impl Show for VorbisCodebook
 
-#derive(Show)
+#derive(@debug.Debug)
 type VorbisFloorConfig
+pub impl Show for VorbisFloorConfig
 
-#derive(Show)
+#derive(@debug.Debug)
 type VorbisInfo
+pub impl Show for VorbisInfo
 
-#derive(Show)
+#derive(@debug.Debug)
 type VorbisMapping
+pub impl Show for VorbisMapping
 
-#derive(Show)
+#derive(@debug.Debug)
 type VorbisMode
+pub impl Show for VorbisMode
 
-#derive(Show)
+#derive(@debug.Debug)
 type VorbisResidueConfig
+pub impl Show for VorbisResidueConfig
 
 // Type aliases
 

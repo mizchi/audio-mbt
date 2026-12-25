@@ -11,7 +11,7 @@ fn build_test_wav(
   let data_size = samples.length() * bytes_per_sample
   let fmt_chunk_size = 16
   let file_size = 4 + (8 + fmt_chunk_size) + (8 + data_size)
-  let buf = Array::new(capacity=file_size + 8)
+  let buf = Array(capacity=file_size + 8)
   // RIFF header
   buf.push(b'R')
   buf.push(b'I')

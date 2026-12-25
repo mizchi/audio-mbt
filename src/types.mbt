@@ -1,6 +1,6 @@
 ///|
 /// PCM audio buffer with interleaved sample data.
-#derive(Eq, Show)
+#derive(Eq, Debug)
 pub(all) struct AudioBuffer {
   channels : Int32
   sample_rate : Int32
@@ -9,12 +9,12 @@ pub(all) struct AudioBuffer {
 
 ///|
 /// Stable voice identifier.
-#derive(Eq, Show, Compare, Hash)
+#derive(Eq, Debug, Compare, Hash)
 pub(all) struct VoiceId(Int32)
 
 ///|
 /// Ring buffer for streaming audio data.
-#derive(Show)
+#derive(Debug)
 pub(all) struct RingBuffer {
   data : FixedArray[Float]
   capacity : Int32
@@ -26,10 +26,12 @@ pub(all) struct RingBuffer {
 
 ///|
 /// Callback that pulls audio data into a buffer. Returns frames actually written.
+#derive(Debug)
 pub(all) struct PullCallback((FixedArray[Float], Int32) -> Int32)
 
 ///|
 /// Streaming audio source backed by a ring buffer.
+#derive(Debug)
 pub(all) struct StreamingSource {
   ring : RingBuffer
   pull : PullCallback
@@ -54,7 +56,7 @@ pub impl Show for StreamingSource with fn output(self, logger) {
 
 ///|
 /// Audio source: either a complete buffer or a streaming source.
-#derive(Show)
+#derive(Debug)
 pub(all) enum AudioSource {
   Buffer(AudioBuffer)
   Stream(StreamingSource)
@@ -62,7 +64,7 @@ pub(all) enum AudioSource {
 
 ///|
 /// Voice playback state.
-#derive(Eq, Show)
+#derive(Eq, Debug)
 pub(all) enum VoiceState {
   Playing
   Paused
@@ -71,7 +73,7 @@ pub(all) enum VoiceState {
 
 ///|
 /// A single voice playing an audio source.
-#derive(Show)
+#derive(Debug)
 pub(all) struct Voice {
   id : VoiceId
   source : AudioSource
@@ -91,7 +93,7 @@ pub(all) struct Voice {
 
 ///|
 /// Resampling quality presets.
-#derive(Eq, Show)
+#derive(Eq, Debug)
 pub(all) enum ResampleQuality {
   Nearest
   Linear
@@ -111,7 +113,7 @@ pub(all) struct Mixer {
 
 ///|
 /// ADSR envelope configuration.
-#derive(Eq, Show)
+#derive(Eq, Debug)
 pub(all) struct EnvelopeConfig {
   attack : Float // seconds
   decay : Float // seconds
@@ -121,7 +123,7 @@ pub(all) struct EnvelopeConfig {
 
 ///|
 /// Envelope phase in ADSR state machine.
-#derive(Eq, Show)
+#derive(Eq, Debug)
 pub(all) enum EnvelopePhase {
   Attack
   Decay
@@ -132,7 +134,7 @@ pub(all) enum EnvelopePhase {
 
 ///|
 /// ADSR envelope state machine.
-#derive(Show)
+#derive(Debug)
 pub(all) struct Envelope {
   config : EnvelopeConfig
   sample_rate : Int32
@@ -144,7 +146,7 @@ pub(all) struct Envelope {
 
 ///|
 /// Biquad filter state (Direct Form II Transposed) of one channel.
-#derive(Show)
+#derive(Debug)
 pub(all) struct BiquadState {
   b0 : Float
   b1 : Float
@@ -159,7 +161,7 @@ pub(all) struct BiquadState {
 
 ///|
 /// Delay effect state of one channel.
-#derive(Show)
+#derive(Debug)
 pub(all) struct DelayState {
   buffer : FixedArray[Float]
   mut write_pos : Int32
@@ -172,7 +174,7 @@ pub(all) struct DelayState {
 
 ///|
 /// Effect node in the processing chain.
-#derive(Show)
+#derive(Debug)
 pub(all) enum EffectNode {
   Lowpass(BiquadState)
   Highpass(BiquadState)
@@ -181,7 +183,7 @@ pub(all) enum EffectNode {
 
 ///|
 /// Cache eviction policy for audio assets.
-#derive(Eq, Show)
+#derive(Eq, Debug)
 pub(all) enum CachePolicy {
   AlwaysCache
   Normal
@@ -190,7 +192,7 @@ pub(all) enum CachePolicy {
 
 ///|
 /// Single entry in the asset cache.
-#derive(Show)
+#derive(Debug)
 pub(all) struct CacheEntry {
   buffer : AudioBuffer
   policy : CachePolicy
@@ -200,7 +202,7 @@ pub(all) struct CacheEntry {
 
 ///|
 /// LRU asset cache for audio buffers.
-#derive(Show)
+#derive(Debug)
 pub(all) struct AssetCache {
   entries : Map[String, CacheEntry]
   mut total_bytes : Int32
@@ -211,7 +213,7 @@ pub(all) struct AssetCache {
 
 ///|
 /// LSB-first bit reader for Vorbis bitstream parsing.
-#derive(Show)
+#derive(Debug)
 struct BitReader {
   data : Bytes
   length_bits : Int32
@@ -220,7 +222,7 @@ struct BitReader {
 
 ///|
 /// OGG page header.
-#derive(Show)
+#derive(Debug)
 struct OggPage {
   header_type : Int32
   granule_position : Int64
@@ -231,7 +233,7 @@ struct OggPage {
 
 ///|
 /// OGG container demuxer.
-#derive(Show)
+#derive(Debug)
 struct OggDemuxer {
   data : Bytes
   mut offset : Int32

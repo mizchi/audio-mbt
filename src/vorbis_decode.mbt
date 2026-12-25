@@ -1,6 +1,6 @@
 ///|
 /// Vorbis stream configuration parsed from headers.
-#derive(Show)
+#derive(Debug)
 struct VorbisInfo {
   channels : Int32
   sample_rate : Int32
@@ -15,7 +15,7 @@ struct VorbisInfo {
 
 ///|
 /// Vorbis floor type 1 configuration.
-#derive(Show)
+#derive(Debug)
 struct VorbisFloorConfig {
   partitions : Int32
   partition_class : Array[Int32]
@@ -30,7 +30,7 @@ struct VorbisFloorConfig {
 
 ///|
 /// Vorbis residue configuration.
-#derive(Show)
+#derive(Debug)
 struct VorbisResidueConfig {
   residue_type : Int32
   begin : Int32
@@ -44,7 +44,7 @@ struct VorbisResidueConfig {
 
 ///|
 /// Vorbis channel mapping.
-#derive(Show)
+#derive(Debug)
 struct VorbisMapping {
   submaps : Int32
   coupling_steps : Int32
@@ -57,7 +57,7 @@ struct VorbisMapping {
 
 ///|
 /// Vorbis mode configuration.
-#derive(Show)
+#derive(Debug)
 struct VorbisMode {
   block_flag : Bool
   mapping : Int32

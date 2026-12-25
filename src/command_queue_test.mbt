@@ -45,10 +45,10 @@ test "Pause + Resume via command queue" {
   let queue = @audio.new_command_queue()
   let _ = @audio.enqueue(queue, @audio.PauseVoice(id), mixer)
   @audio.flush_commands(queue, mixer)
-  inspect(@audio.voice_state(mixer, id), content="Some(Paused)")
+  assert_eq(@audio.voice_state(mixer, id), Some(@audio.Paused))
   let _ = @audio.enqueue(queue, @audio.ResumeVoice(id), mixer)
   @audio.flush_commands(queue, mixer)
-  inspect(@audio.voice_state(mixer, id), content="Some(Playing)")
+  assert_eq(@audio.voice_state(mixer, id), Some(@audio.Playing))
 }
 
 ///|

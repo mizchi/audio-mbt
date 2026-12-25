@@ -1,6 +1,6 @@
 ///|
 /// A Vorbis codebook for Huffman decoding and VQ lookup.
-#derive(Show)
+#derive(Debug)
 struct VorbisCodebook {
   entries : Int32
   dimensions : Int32

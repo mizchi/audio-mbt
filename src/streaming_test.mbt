@@ -1,7 +1,7 @@
 ///|
 test "streaming_fill from callback" {
   // Callback generates incrementing samples
-  let counter = Ref::new(0)
+  let counter = Ref(0)
   let pull = @audio.PullCallback(fn(
     buf : FixedArray[Float],
     frames : Int32,
@@ -35,7 +35,7 @@ test "streaming_fill from callback" {
 
 ///|
 test "streaming_fill ended flag" {
-  let calls = Ref::new(0)
+  let calls = Ref(0)
   let pull = @audio.PullCallback(fn(
     _buf : FixedArray[Float],
     _frames : Int32,
