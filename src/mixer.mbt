@@ -83,6 +83,16 @@ pub fn pan_gains(pan : Float) -> (Float, Float) {
 }
 
 ///|
+/// Bring a position at or past the end of a loop back into it. The part past the
+/// end is kept, or every pass of a resampled voice would last a bit too long.
+fn wrap_position(position : Double, start : Int32, end : Int32) -> Double {
+  if end <= start {
+    return start.to_double()
+  }
+  start.to_double() + (position - end.to_double()) % (end - start).to_double()
+}
+
+///|
 /// Mix all playing voices into the output buffer for the given number of frames.
 /// Output is interleaved stereo (2 channels). Buffer must have length >= frames * 2.
 pub fn tick(mixer : Mixer, frames : Int32, output : FixedArray[Float]) -> Unit {
@@ -107,8 +117,12 @@ pub fn tick(mixer : Mixer, frames : Int32, output : FixedArray[Float]) -> Unit {
       }
       if frame >= end_frame {
         if voice.looping {
-          frame = voice.loop_start
-          voice.position = frame.to_double()
+          voice.position = wrap_position(
+            voice.position,
+            voice.loop_start,
+            end_frame,
+          )
+          frame = voice.position.to_int()
         } else {
           voice.state = VoiceState::Stopped
           break

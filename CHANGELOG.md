@@ -6,6 +6,8 @@
   44.1 kHz sound on a 48 kHz mixer went flat within seconds and sharp after a minute,
   and one at the rate of the mixer got stuck after 6 minutes. `Voice.position` is now
   a `Double`; `voice_position` still returns a `Float`.
+- Loops of resampled voices keep their length. Every pass dropped the part of a frame
+  by which it had gone past the end, so short loops lasted too long.
 - Effects apply to both channels of stereo sounds. The right channel skipped them.
   `BiquadState` and `DelayState` have a new field `right`; code that writes out these
   structs instead of calling `lowpass_coefficients`, `highpass_coefficients` or
