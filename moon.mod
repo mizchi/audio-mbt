@@ -1,10 +1,10 @@
 name = "mizchi/audio"
 
-version = "0.1.3"
+version = "0.1.4"
 
-readme = "README.mbt.md"
+readme = "README.md"
 
-repository = "https://github.com/mizchi/audio-mpt"
+repository = "https://github.com/mizchi/audio-mbt"
 
 license = "Apache-2.0"
 

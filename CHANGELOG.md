@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.4
+
+- Fixed deprecation warnings on MoonBit 1.0.0-rc3. Audio types now support
+  `Debug` and retain their existing `Show` support.
+
 ## 0.1.3
 
 - Voices keep their speed however long they play. The position was a `Float`, so a
