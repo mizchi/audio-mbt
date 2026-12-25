@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.3
 
 - Voices keep their speed however long they play. The position was a `Float`, so a
   44.1 kHz sound on a 48 kHz mixer went flat within seconds and sharp after a minute,
